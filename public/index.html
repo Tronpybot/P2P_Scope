@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#080b11">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>P2P Scope • منظار P2P</title>
+  
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  
+  <!-- Typography (Cairo for Arabic, Plus Jakarta Sans, JetBrains Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Nav Header -->
+    <header class="top-nav">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <div class="brand-info">
+          <h1 id="brand-title">منظار P2P</h1>
+          <span class="status-pill">
+            <span class="pulse-dot"></span>
+            <span id="sync-status">عروض مباشرة</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Language Switcher -->
+        <select id="language-select" class="lang-dropdown" aria-label="Select Language">
+          <option value="ar" selected>🇩🇿 العربية</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="fr">🇫🇷 Français</option>
+        </select>
+
+        <!-- Currency Switcher -->
+        <select id="currency-select" class="currency-dropdown" aria-label="Select Currency Pair">
+          <option value="DZD" selected>USDT / DZD</option>
+          <option value="USD">USDT / USD</option>
+          <option value="EUR">USDT / EUR</option>
+        </select>
+
+        <button id="refresh-btn" class="icon-btn" title="Refresh Live Offers">
+          <svg id="refresh-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- User Meta & Alert Action Bar (HIGHLIGHTED MAIN IDEA) -->
+    <section class="user-meta-bar hero-highlight-bar" id="hero-profile-bar">
+      <div class="user-greeting">
+        <div class="user-avatar-wrap">
+          <span class="user-avatar" id="user-avatar">👤</span>
+          <span class="user-status-dot" title="متصل / Connected"></span>
+        </div>
+        <div class="user-details">
+          <span class="user-name" id="user-name">Mr_Marlin</span>
+          <div class="user-id-row">
+            <span class="chat-id-tag" id="chat-id-tag">ID: 748326925</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-actions-cluster">
+        <button id="open-my-alerts-btn" class="btn-top-myalerts" title="عرض تنبيهاتي النشطة">
+          <span class="btn-icon">📋</span>
+          <span id="lbl-my-alerts-top">تنبيهاتي</span>
+          <span class="badge-count-pill" id="top-alerts-count">0</span>
+        </button>
+        <button id="open-alert-modal-btn" class="btn-create-alert glowing-hero-btn">
+          <span class="btn-icon">🔔</span>
+          <span id="lbl-price-alert-btn">تنبيه سعر</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Quick Access Top Active Alerts Bar (Always at top, not on bottom!) -->
+    <section class="top-active-alerts-bar" id="top-active-alerts-bar" style="display: none;">
+      <div class="top-alerts-header">
+        <div class="top-alerts-title">
+          <span class="top-alerts-icon">🔔</span>
+          <span id="lbl-top-active-title">تنبيهاتك النشطة</span>
+          <span class="top-alerts-count" id="ribbon-alerts-count">0</span>
+        </div>
+        <button type="button" class="btn-manage-alerts" id="btn-manage-alerts">إدارة 📋</button>
+      </div>
+      <div class="top-alerts-scroll" id="top-alerts-chips">
+        <!-- Rendered dynamically as interactive chips -->
+      </div>
+    </section>
+
+    <!-- Trade Side Selector Tabs (BUY vs SELL) -->
+    <section class="trade-side-tabs">
+      <button class="side-tab-btn active-buy" id="tab-buy" data-side="BUY">
+        <span class="tab-indicator"></span>
+        <span class="tab-title" id="lbl-tab-buy">🟢 شراء USDT</span>
+        <span class="tab-sub" id="lbl-tab-buy-sub">أرخص العروض أولاً</span>
+      </button>
+      <button class="side-tab-btn" id="tab-sell" data-side="SELL">
+        <span class="tab-indicator"></span>
+        <span class="tab-title" id="lbl-tab-sell">🔴 بيع USDT</span>
+        <span class="tab-sub" id="lbl-tab-sell-sub">أعلى سعر أولاً</span>
+      </button>
+    </section>
+
+    <!-- Filters & Sorting Bar -->
+    <section class="filter-controls-card">
+      <!-- Exchange Filter Pills -->
+      <div class="filter-group">
+        <span class="filter-label" id="lbl-exchange-filter">المنصة:</span>
+        <div class="pill-group" id="exchange-pills">
+          <button class="filter-pill active" data-exchange="all" id="pill-all-ex">كل الأسواق</button>
+          <button class="filter-pill" data-exchange="binance">🟡 بينانس</button>
+          <button class="filter-pill" data-exchange="bybit">⚫ باي بيت</button>
+        </div>
+      </div>
+
+      <!-- Payment Method Filter Pills -->
+      <div class="filter-group">
+        <span class="filter-label" id="lbl-payment-filter">الدفع:</span>
+        <div class="pill-group" id="payment-pills">
+          <button class="filter-pill active" data-payment="all" id="pill-all-pm">كل الطرق</button>
+          <button class="filter-pill" data-payment="baridimob">بريدي موب</button>
+          <button class="filter-pill" data-payment="ccp">بريد CCP</button>
+          <button class="filter-pill" data-payment="bank" id="pill-bank">تحويل بنكي</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Stats Bar (Cheapest Price Callout & Arbitrage) -->
+    <section class="quick-stats-strip" id="quick-stats-strip">
+      <div class="stat-pill">
+        <span class="stat-name" id="lbl-best-offer">أفضل عرض:</span>
+        <strong id="best-offer-val">--.-- DZD</strong>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-name" id="lbl-spread">الفارق:</span>
+        <strong id="spread-val">-- DZD</strong>
+      </div>
+      <div class="stat-pill arb-pill" id="arb-pill">
+        <span class="stat-name" id="lbl-arbitrage">المراجحة:</span>
+        <strong id="arb-val">جاري الفحص...</strong>
+      </div>
+    </section>
+
+    <!-- Active Price Alerts Section (Positioned prominent, NOT at the bottom!) -->
+    <section class="alerts-section" id="main-alerts-section">
+      <div class="section-header">
+        <div>
+          <h2 id="lbl-alerts-heading">📋 تنبيهات الأسعار الخاصة بك</h2>
+          <p class="section-desc" id="lbl-alerts-sub">إشعارات فورية تصلك مباشرة على تيليجرام</p>
+        </div>
+        <div class="alerts-header-actions">
+          <span class="alerts-count-badge" id="alerts-count-badge">0 تنبيهات</span>
+          <button type="button" class="btn-create-alert-inline" id="btn-create-alert-inline">+ جديد</button>
+        </div>
+      </div>
+
+      <div class="alerts-list" id="alerts-list">
+        <div class="no-alerts-placeholder">
+          <span id="lbl-no-alerts">🔔 لا توجد تنبيهات نشطة حالياً.</span>
+          <p id="lbl-no-alerts-sub">اضغط على "تنبيه جديد" أعلاه لتصلك إشعارات فورية عند توفر أسعار تناسبك.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Offers List (The Centerpiece) -->
+    <section class="offers-section">
+      <div class="offers-header">
+        <div>
+          <h2 id="offers-heading">أرخص عروض الشراء</h2>
+          <span class="offers-sub" id="offers-sub">مرتبة من الأرخص إلى الأعلى سعراً</span>
+        </div>
+        <span class="offers-count-badge" id="offers-count-badge">جاري التحميل...</span>
+      </div>
+
+      <!-- Live Offers Feed (with Instant Shimmer Skeletons) -->
+      <div class="offers-feed" id="offers-feed">
+        <div class="skeleton-card">
+          <div class="skeleton-top">
+            <div class="skeleton-pill shimmer"></div>
+            <div class="skeleton-price shimmer"></div>
+          </div>
+          <div class="skeleton-line shimmer" style="width: 70%; height: 16px;"></div>
+          <div class="skeleton-line shimmer" style="width: 90%; height: 28px;"></div>
+          <div class="skeleton-btn shimmer"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-top">
+            <div class="skeleton-pill shimmer"></div>
+            <div class="skeleton-price shimmer"></div>
+          </div>
+          <div class="skeleton-line shimmer" style="width: 65%; height: 16px;"></div>
+          <div class="skeleton-line shimmer" style="width: 85%; height: 28px;"></div>
+          <div class="skeleton-btn shimmer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p id="lbl-footer-text">منظار P2P • منصات بينانس وباي بيت المباشرة • تداول بنقرة واحدة</p>
+      <span class="last-updated" id="last-updated-text">جاري التحديث...</span>
+    </footer>
+
+  </div>
+
+  <!-- Create Price Alert Modal -->
+  <div class="modal-backdrop" id="alert-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="lbl-modal-title">إنشاء تنبيه سعر</h3>
+        <button class="modal-close-btn" id="close-modal-btn">&times;</button>
+      </div>
+
+      <form id="create-alert-form">
+        <!-- Exchange Selection -->
+        <div class="form-group">
+          <label id="lbl-target-exchange">المنصة المستهدفة</label>
+          <div class="radio-cards">
+            <label class="radio-card">
+              <input type="radio" name="modal-exchange" value="all" checked>
+              <span id="lbl-any-exchange">أي منصة</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="modal-exchange" value="binance">
+              <span>بينانس (Binance)</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="modal-exchange" value="bybit">
+              <span>باي بيت (Bybit)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Trade Side -->
+        <div class="form-group">
+          <label id="lbl-modal-trade-action">نوع العملية</label>
+          <div class="radio-cards">
+            <label class="radio-card">
+              <input type="radio" name="modal-trade-type" value="BUY" checked>
+              <span id="lbl-modal-buy">شراء (أريد شراء USDT)</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="modal-trade-type" value="SELL">
+              <span id="lbl-modal-sell">بيع (أريد بيع USDT)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Condition Type -->
+        <div class="form-group">
+          <label id="lbl-modal-cond-title">شرط التنبيه</label>
+          <div class="radio-cards">
+            <label class="radio-card">
+              <input type="radio" name="modal-condition" value="BELOW" checked>
+              <span id="lbl-cond-below">ينخفض السعر تحت (≤)</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="modal-condition" value="ABOVE">
+              <span id="lbl-cond-above">يرتفع السعر فوق (≥)</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="modal-condition" value="RANGE">
+              <span id="lbl-cond-range">ضمن نطاق سعري</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Single Price Input -->
+        <div class="form-group" id="group-target-price">
+          <label><span id="lbl-target-price-txt">السعر المستهدف</span> (<span class="modal-fiat-label">DZD</span>)</label>
+          <div class="input-with-actions">
+            <input type="number" step="0.01" id="input-target-price" placeholder="مثال: 244.50" required>
+            <button type="button" class="btn-quick-val" id="btn-use-current">استخدم الأرخص</button>
+          </div>
+          <!-- Mobile Thumb-Friendly Quick Delta Chips -->
+          <div class="quick-price-chips" id="quick-price-chips">
+            <button type="button" class="price-chip" data-delta="-2">-2 د.ج</button>
+            <button type="button" class="price-chip" data-delta="-1">-1 د.ج</button>
+            <button type="button" class="price-chip" data-delta="-0.5">-0.5 د.ج</button>
+            <button type="button" class="price-chip" data-delta="+0.5">+0.5 د.ج</button>
+            <button type="button" class="price-chip" data-delta="+1">+1 د.ج</button>
+          </div>
+        </div>
+
+        <!-- Range Inputs (Hidden by default) -->
+        <div class="form-row-2" id="group-range-prices" style="display: none;">
+          <div class="form-group">
+            <label><span id="lbl-min-price-txt">الحد الأدنى</span> (<span class="modal-fiat-label">DZD</span>)</label>
+            <input type="number" step="0.01" id="input-min-price" placeholder="مثال: 242.00">
+          </div>
+          <div class="form-group">
+            <label><span id="lbl-max-price-txt">الحد الأقصى</span> (<span class="modal-fiat-label">DZD</span>)</label>
+            <input type="number" step="0.01" id="input-max-price" placeholder="مثال: 245.50">
+          </div>
+        </div>
+
+        <!-- Background Auto-synced Chat ID (Handled in background) -->
+        <input type="hidden" id="input-chat-id" name="chatId" value="748326925">
+        <div class="modal-bg-sync-banner" id="modal-sync-banner">
+          <div class="sync-banner-content">
+            <span class="sync-pulse-dot"></span>
+            <span class="sync-desc" id="lbl-chat-id-help">معرف تيليجرام يعمل في الخلفية تلقائياً:</span>
+            <strong class="sync-id-badge" id="modal-sync-id-val">ID: 748326925</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="cancel-modal-btn">إلغاء</button>
+          <button type="submit" class="btn-submit" id="save-alert-btn">إنشاء التنبيه</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- My Alerts Drawer / Modal (Accessible from top with 1 tap) -->
+  <div class="modal-backdrop" id="my-alerts-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="lbl-my-alerts-modal-title">📋 تنبيهاتي النشطة</h3>
+          <p class="modal-sub-desc" id="lbl-my-alerts-modal-sub" style="font-size: 0.72rem; color: var(--text-dim); margin-top: 2px;">إشعارات فورية تصلك على تيليجرام</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="close-my-alerts-modal-btn">&times;</button>
+      </div>
+
+      <div class="alerts-list my-alerts-modal-list" id="modal-alerts-list">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="modal-actions" style="margin-top: 14px;">
+        <button type="button" class="btn-cancel" id="close-my-alerts-btn-footer">إغلاق</button>
+        <button type="button" class="btn-submit" id="btn-modal-add-alert-quick">➕ ضبط تنبيه جديد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div class="toast" id="toast">تم إنشاء التنبيه بنجاح!</div>
+
+  <script src="app.js"></script>
+</body>
+</html>

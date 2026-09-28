@@ -1,0 +1,172 @@
+/**
+ * Binance P2P API Service
+ */
+
+const CACHE_TTL_MS = 6000;
+let cache = {
+  buy: { timestamp: 0, data: null },
+  sell: { timestamp: 0, data: null }
+};
+
+const PAYMENT_LABELS = {
+  AlgerieBaridimob: 'BaridiMob',
+  AlgeriaPosteCCP: 'Poste CCP',
+  Postepay: 'Postepay',
+  banxyLaBanqueMobile: 'Banxy Mobile',
+  SocieteGenerale: 'Société Générale',
+  BANK: 'Bank Transfer',
+  BankTransferMena: 'Bank Transfer (MENA)',
+  SpecificBank: 'Specific Bank',
+  BDL: 'BDL Bank',
+  BNA: 'BNA Bank',
+  Redotpay: 'RedotPay',
+  Wise: 'Wise',
+  Paysera: 'Paysera'
+};
+
+function formatPaymentMethod(identifier) {
+  return PAYMENT_LABELS[identifier] || identifier;
+}
+
+/**
+ * Fetch P2P ads from Binance
+ * @param {string} fiat E.g. 'DZD'
+ * @param {string} asset E.g. 'USDT'
+ * @param {'BUY'|'SELL'} tradeType 'BUY' means ads where user can buy crypto (advertiser selling)
+ * @param {number} rows Number of ads to return
+ */
+async function fetchBinanceP2P(fiat = 'DZD', asset = 'USDT', tradeType = 'BUY', rows = 10) {
+  const cacheKey = `${fiat}_${asset}_${tradeType}`;
+  const now = Date.now();
+  if (cache[cacheKey] && now - cache[cacheKey].timestamp < CACHE_TTL_MS) {
+    return cache[cacheKey].data;
+  }
+
+  const url = 'https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search';
+  const payload = {
+    asset,
+    fiat,
+    merchantCheck: false,
+    page: 1,
+    rows,
+    tradeType // 'BUY' or 'SELL'
+  };
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(9000)
+    });
+
+    if (!res.ok) {
+      throw new Error(`Binance API error: HTTP ${res.status}`);
+    }
+
+    const json = await res.json();
+    if (!json.success && json.code !== '000000') {
+      throw new Error(json.message || 'Binance API returned unsuccessful response');
+    }
+
+    const items = (json.data || []).map(item => {
+      const adv = item.adv;
+      const advertiser = item.advertiser;
+      const methods = (adv.tradeMethods || []).map(m => ({
+        id: m.identifier,
+        name: formatPaymentMethod(m.identifier)
+      }));
+
+      return {
+        advId: adv.advNo,
+        price: parseFloat(adv.price),
+        priceStr: adv.price,
+        fiat: adv.fiatUnit,
+        asset: adv.asset,
+        available: parseFloat(adv.surplusAmount),
+        minLimit: parseFloat(adv.minSingleTransAmount),
+        maxLimit: parseFloat(adv.dynamicMaxSingleTransAmount || adv.maxSingleTransAmount),
+        merchant: {
+          id: advertiser.userNo,
+          name: advertiser.nickName,
+          orders: advertiser.monthOrderCount,
+          finishRate: Math.round((advertiser.monthFinishRate || 0) * 100),
+          isMerchant: advertiser.userType === 'merchant'
+        },
+        paymentMethods: methods
+      };
+    });
+
+    // Best price:
+    // In P2P:
+    // BUY tradeType: User buys USDT from advertiser. Best price is the lowest price.
+    // SELL tradeType: User sells USDT to advertiser. Best price is the highest price.
+    const prices = items.map(i => i.price).filter(p => !isNaN(p));
+    let bestPrice = null;
+    let avgTop3 = null;
+
+    if (prices.length > 0) {
+      bestPrice = tradeType === 'BUY' ? Math.min(...prices) : Math.max(...prices);
+      const sorted = [...prices].sort((a, b) => tradeType === 'BUY' ? a - b : b - a);
+      const top3 = sorted.slice(0, 3);
+      avgTop3 = top3.reduce((sum, p) => sum + p, 0) / top3.length;
+    }
+
+    const result = {
+      exchange: 'binance',
+      fiat,
+      asset,
+      tradeType,
+      bestPrice,
+      avgTop3: avgTop3 ? parseFloat(avgTop3.toFixed(2)) : null,
+      adsCount: items.length,
+      ads: items,
+      updatedAt: new Date().toISOString()
+    };
+
+    cache[cacheKey] = { timestamp: now, data: result };
+    return result;
+  } catch (err) {
+    console.error(`[Binance Service] Error fetching ${tradeType} for ${asset}/${fiat}:`, err.message);
+    if (cache[cacheKey]?.data) {
+      return { ...cache[cacheKey].data, isStale: true };
+    }
+    throw err;
+  }
+}
+
+/**
+ * Get both BUY and SELL snapshot for Binance
+ */
+async function getBinanceMarket(fiat = 'DZD', asset = 'USDT') {
+  const [buyData, sellData] = await Promise.all([
+    fetchBinanceP2P(fiat, asset, 'BUY', 10),
+    fetchBinanceP2P(fiat, asset, 'SELL', 10)
+  ]);
+
+  const spread = (buyData.bestPrice && sellData.bestPrice) 
+    ? parseFloat((sellData.bestPrice - buyData.bestPrice).toFixed(2)) 
+    : 0;
+
+  return {
+    exchange: 'binance',
+    name: 'Binance P2P',
+    fiat,
+    asset,
+    buy: buyData,
+    sell: sellData,
+    spread,
+    bestBuy: buyData.bestPrice,
+    bestSell: sellData.bestPrice,
+    updatedAt: new Date().toISOString()
+  };
+}
+
+module.exports = {
+  fetchBinanceP2P,
+  getBinanceMarket
+};
