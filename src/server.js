@@ -182,6 +182,15 @@ app.get('/api/config', (req, res) => {
   });
 });
 
+// 7. Lightweight Health Check & Keep-Alive Ping
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    uptime: Math.floor(process.uptime()),
+    timestamp: new Date().toISOString()
+  });
+});
+
 // Fallback to Mini App index.html
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, '../public/index.html'));

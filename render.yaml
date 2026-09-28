@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: p2p-scope
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: WEBAPP_URL
+        sync: false
+      - key: DEFAULT_FIAT
+        value: DZD
+      - key: DEFAULT_CRYPTO
+        value: USDT
+      - key: CHECK_INTERVAL_SECONDS
+        value: 30
+      - key: COOLDOWN_MINUTES
+        value: 15
