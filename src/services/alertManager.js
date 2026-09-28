@@ -11,8 +11,12 @@ const DATA_DIR = path.resolve(config.DATA_DIR);
 const ALERTS_FILE = path.join(DATA_DIR, 'alerts.json');
 
 // Ensure data directory exists
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+try {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+} catch (err) {
+  console.warn('[AlertManager] Could not create DATA_DIR:', err.message);
 }
 
 let alerts = [];
