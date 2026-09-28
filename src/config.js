@@ -8,5 +8,6 @@ module.exports = {
   DEFAULT_CRYPTO: process.env.DEFAULT_CRYPTO || 'USDT',
   CHECK_INTERVAL_SECONDS: parseInt(process.env.CHECK_INTERVAL_SECONDS, 10) || 30,
   COOLDOWN_MINUTES: parseInt(process.env.COOLDOWN_MINUTES, 10) || 15,
+  MAX_ALERTS_PER_USER: parseInt(process.env.MAX_ALERTS_PER_USER, 10) || 3,
   DATA_DIR: process.env.DATA_DIR || (process.env.VERCEL ? '/tmp' : './data')
 };

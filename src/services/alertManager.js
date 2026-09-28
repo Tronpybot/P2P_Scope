@@ -68,6 +68,15 @@ function addAlert({
     throw new Error('chatId is required to set an alert');
   }
 
+  // Enforce max active alerts limit per user
+  const maxLimit = config.MAX_ALERTS_PER_USER || 3;
+  const userActiveAlerts = alerts.filter(a => String(a.chatId) === String(chatId) && a.active);
+  if (userActiveAlerts.length >= maxLimit) {
+    const err = new Error(`لقد بلغت الحد الأقصى (${maxLimit} تنبيهات نشطة). يرجى حذف تنبيه قديم أولاً.`);
+    err.code = 'LIMIT_EXCEEDED';
+    throw err;
+  }
+
   // Validate condition & prices
   if (condition === 'RANGE') {
     if (minPrice == null || maxPrice == null || isNaN(minPrice) || isNaN(maxPrice)) {

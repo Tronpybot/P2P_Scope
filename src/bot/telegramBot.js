@@ -211,30 +211,41 @@ function registerHandlers() {
     const tType = tradeType.toUpperCase();
     const cond = tType === 'BUY' ? 'BELOW' : 'ABOVE';
 
-    const alert = alertManager.addAlert({
-      chatId,
-      exchange: exchange.toLowerCase(),
-      tradeType: tType,
-      condition: cond,
-      targetPrice: price,
-      fiat: config.DEFAULT_FIAT,
-      crypto: config.DEFAULT_CRYPTO
-    });
+    try {
+      const alert = alertManager.addAlert({
+        chatId,
+        exchange: exchange.toLowerCase(),
+        tradeType: tType,
+        condition: cond,
+        targetPrice: price,
+        fiat: config.DEFAULT_FIAT,
+        crypto: config.DEFAULT_CRYPTO
+      });
 
-    safeSendMessage(chatId, `✅ *تم تفعيل تنبيه السعر بنجاح!* 🎯\n\n` +
-      `• *المنصة:* \`${alert.exchange.toUpperCase()}\`\n` +
-      `• *نوع العملية:* \`${alert.tradeType === 'BUY' ? 'شراء USDT' : 'بيع USDT'}\`\n` +
-      `• *الشرط:* عندما يكون السعر ${cond === 'BELOW' ? 'أقل من أو يساوي (≤)' : 'أعلى من أو يساوي (≥)'} *${price} ${alert.fiat}*\n` +
-      `• *معرف التنبيه:* \`${alert.id}\`\n\n` +
-      `⚡ ستتلقى إشعاراً فورياً هنا بمجرد وصول السوق لهذا السعر.`, {
-      parse_mode: 'Markdown',
-      reply_markup: {
-        inline_keyboard: [
-          [{ text: '📋 عرض جميع تنبيهاتي', callback_data: 'cmd_myalerts' }],
-          [{ text: '⚡ فحص الأسعار الحالية', callback_data: 'cmd_prices' }]
-        ]
-      }
-    });
+      safeSendMessage(chatId, `✅ *تم تفعيل تنبيه السعر بنجاح!* 🎯\n\n` +
+        `• *المنصة:* \`${alert.exchange.toUpperCase()}\`\n` +
+        `• *نوع العملية:* \`${alert.tradeType === 'BUY' ? 'شراء USDT' : 'بيع USDT'}\`\n` +
+        `• *الشرط:* عندما يكون السعر ${cond === 'BELOW' ? 'أقل من أو يساوي (≤)' : 'أعلى من أو يساوي (≥)'} *${price} ${alert.fiat}*\n` +
+        `• *معرف التنبيه:* \`${alert.id}\`\n\n` +
+        `⚡ ستتلقى إشعاراً فورياً هنا بمجرد وصول السوق لهذا السعر.`, {
+        parse_mode: 'Markdown',
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: '📋 عرض جميع تنبيهاتي', callback_data: 'cmd_myalerts' }],
+            [{ text: '⚡ فحص الأسعار الحالية', callback_data: 'cmd_prices' }]
+          ]
+        }
+      });
+    } catch (err) {
+      safeSendMessage(chatId, `⚠️ *تعذر إضافة التنبيه:*\n\n${err.message}`, {
+        parse_mode: 'Markdown',
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: '📋 إدارة تنبيهاتي وحذف القديم', callback_data: 'cmd_myalerts' }]
+          ]
+        }
+      });
+    }
   });
 
   // 6. /range command: /range <exchange> <BUY|SELL> <min> <max>
@@ -261,29 +272,40 @@ function registerHandlers() {
       return safeSendMessage(chatId, '❌ نطاق غير صالح. يجب أن يكون السعر الأدنى أقل من السعر الأقصى.');
     }
 
-    const alert = alertManager.addAlert({
-      chatId,
-      exchange: exchange.toLowerCase(),
-      tradeType: tradeType.toUpperCase(),
-      condition: 'RANGE',
-      minPrice,
-      maxPrice,
-      fiat: config.DEFAULT_FIAT,
-      crypto: config.DEFAULT_CRYPTO
-    });
+    try {
+      const alert = alertManager.addAlert({
+        chatId,
+        exchange: exchange.toLowerCase(),
+        tradeType: tradeType.toUpperCase(),
+        condition: 'RANGE',
+        minPrice,
+        maxPrice,
+        fiat: config.DEFAULT_FIAT,
+        crypto: config.DEFAULT_CRYPTO
+      });
 
-    safeSendMessage(chatId, `✅ *تم تفعيل تنبيه النطاق السعري!* 🎯\n\n` +
-      `• *المنصة:* \`${alert.exchange.toUpperCase()}\`\n` +
-      `• *نوع العملية:* \`${alert.tradeType}\`\n` +
-      `• *النطاق المستهدف:* *${minPrice} - ${maxPrice} ${alert.fiat}*\n` +
-      `• *المعرف:* \`${alert.id}\``, {
-      parse_mode: 'Markdown',
-      reply_markup: {
-        inline_keyboard: [
-          [{ text: '📋 عرض جميع تنبيهاتي', callback_data: 'cmd_myalerts' }]
-        ]
-      }
-    });
+      safeSendMessage(chatId, `✅ *تم تفعيل تنبيه النطاق السعري!* 🎯\n\n` +
+        `• *المنصة:* \`${alert.exchange.toUpperCase()}\`\n` +
+        `• *نوع العملية:* \`${alert.tradeType}\`\n` +
+        `• *النطاق المستهدف:* *${minPrice} - ${maxPrice} ${alert.fiat}*\n` +
+        `• *المعرف:* \`${alert.id}\``, {
+        parse_mode: 'Markdown',
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: '📋 عرض جميع تنبيهاتي', callback_data: 'cmd_myalerts' }]
+          ]
+        }
+      });
+    } catch (err) {
+      safeSendMessage(chatId, `⚠️ *تعذر إضافة التنبيه:*\n\n${err.message}`, {
+        parse_mode: 'Markdown',
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: '📋 إدارة تنبيهاتي وحذف القديم', callback_data: 'cmd_myalerts' }]
+          ]
+        }
+      });
+    }
   });
 
   // 7. /myalerts or /alerts
@@ -374,29 +396,40 @@ function registerHandlers() {
         const cond = tType === 'BUY' ? 'BELOW' : 'ABOVE';
 
         if (!isNaN(targetPrice)) {
-          const alert = alertManager.addAlert({
-            chatId,
-            exchange: ex,
-            tradeType: tType,
-            condition: cond,
-            targetPrice,
-            fiat: config.DEFAULT_FIAT,
-            crypto: config.DEFAULT_CRYPTO
-          });
+          try {
+            const alert = alertManager.addAlert({
+              chatId,
+              exchange: ex,
+              tradeType: tType,
+              condition: cond,
+              targetPrice,
+              fiat: config.DEFAULT_FIAT,
+              crypto: config.DEFAULT_CRYPTO
+            });
 
-          await safeSendMessage(chatId, `✅ *تم تفعيل التنبيه السريع!* 🎯\n\n` +
-            `• *المنصة:* \`${ex.toUpperCase()}\`\n` +
-            `• *العملية:* \`${tType === 'BUY' ? 'شراء' : 'بيع'}\`\n` +
-            `• *الهدف:* السعر ${cond === 'BELOW' ? '≤' : '≥'} *${targetPrice} DZD*\n\n` +
-            `⚡ سنخطرك فوراً عندما يتحقق هذا الشرط.`, {
-            parse_mode: 'Markdown',
-            reply_markup: {
-              inline_keyboard: [
-                [{ text: '📋 عرض جميع تنبيهاتي', callback_data: 'cmd_myalerts' }],
-                [{ text: '⚡ أسعار السوق الآن', callback_data: 'cmd_prices' }]
-              ]
-            }
-          });
+            await safeSendMessage(chatId, `✅ *تم تفعيل التنبيه السريع!* 🎯\n\n` +
+              `• *المنصة:* \`${ex.toUpperCase()}\`\n` +
+              `• *العملية:* \`${tType === 'BUY' ? 'شراء' : 'بيع'}\`\n` +
+              `• *الهدف:* السعر ${cond === 'BELOW' ? '≤' : '≥'} *${targetPrice} DZD*\n\n` +
+              `⚡ سنخطرك فوراً عندما يتحقق هذا الشرط.`, {
+              parse_mode: 'Markdown',
+              reply_markup: {
+                inline_keyboard: [
+                  [{ text: '📋 عرض جميع تنبيهاتي', callback_data: 'cmd_myalerts' }],
+                  [{ text: '⚡ أسعار السوق الآن', callback_data: 'cmd_prices' }]
+                ]
+              }
+            });
+          } catch (err) {
+            await safeSendMessage(chatId, `⚠️ *تعذر إضافة التنبيه:*\n\n${err.message}`, {
+              parse_mode: 'Markdown',
+              reply_markup: {
+                inline_keyboard: [
+                  [{ text: '📋 إدارة تنبيهاتي وحذف القديم', callback_data: 'cmd_myalerts' }]
+                ]
+              }
+            });
+          }
         }
       } else if (data.startsWith('del_')) {
         const alertId = data.replace('del_', '');

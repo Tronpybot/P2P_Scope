@@ -920,10 +920,10 @@ function renderAlerts(alerts) {
   const count = alerts ? alerts.length : 0;
 
   // 1. Update count badges
-  if (elements.topAlertsCount) elements.topAlertsCount.textContent = count;
-  if (elements.ribbonAlertsCount) elements.ribbonAlertsCount.textContent = count;
+  if (elements.topAlertsCount) elements.topAlertsCount.textContent = `${count}/3`;
+  if (elements.ribbonAlertsCount) elements.ribbonAlertsCount.textContent = `${count}/3`;
   if (elements.alertsCountBadge) {
-    elements.alertsCountBadge.textContent = `${count} ${count === 1 ? (state.lang === 'ar' ? 'تنبيه' : 'Alert') : (state.lang === 'ar' ? 'تنبيهات' : 'Alerts')}`;
+    elements.alertsCountBadge.textContent = `${count}/3 ${state.lang === 'ar' ? 'تنبيهات نشطة' : 'Active Alerts'}`;
   }
 
   // 2. Render Top Active Alerts Ribbon (Chips) at the top of the Mini App
@@ -1065,6 +1065,14 @@ async function handleCreateAlert(e) {
     payload.targetPrice = parseFloat(elements.inputTargetPrice.value);
   }
 
+  if (state.alerts && state.alerts.filter(a => a.active).length >= 3) {
+    showToast(state.lang === 'ar' ? '⚠️ لقد بلغت الحد الأقصى (3 تنبيهات). يرجى حذف تنبيه قديم أولاً.' : '⚠️ You have reached the limit of 3 alerts. Please delete an older alert first.');
+    if (window.Telegram?.WebApp?.HapticFeedback) {
+      window.Telegram.WebApp.HapticFeedback.notificationOccurred('warning');
+    }
+    return;
+  }
+
   try {
     const res = await fetch('/api/alerts', {
       method: 'POST',
@@ -1081,10 +1089,13 @@ async function handleCreateAlert(e) {
       }
       loadAlerts();
     } else {
-      alert(`Error: ${json.error}`);
+      showToast(json.error || 'Failed to create alert');
+      if (window.Telegram?.WebApp?.HapticFeedback) {
+        window.Telegram.WebApp.HapticFeedback.notificationOccurred('error');
+      }
     }
   } catch (err) {
-    alert(`Failed to save alert: ${err.message}`);
+    showToast(`Failed to save alert: ${err.message}`);
   }
 }
 
