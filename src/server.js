@@ -212,23 +212,25 @@ process.on('uncaughtException', (err) => {
   console.error('[Server Error] Uncaught Exception:', err.message || err);
 });
 
-// Start Server
-app.listen(config.PORT, () => {
-  console.log(`\n=================================================`);
-  console.log(`🚀 P2P Scope Server running at http://localhost:${config.PORT}`);
-  console.log(`📱 Telegram Mini App available in /public`);
-  console.log(`⚡ Currency pair: ${config.DEFAULT_CRYPTO} / ${config.DEFAULT_FIAT}`);
-  if (config.WEBAPP_URL) {
-    console.log(`🌐 Public WebApp URL: ${config.WEBAPP_URL}`);
-  }
-  console.log(`=================================================\n`);
+// Start Server (Only when not in Vercel serverless environment)
+if (!process.env.VERCEL) {
+  app.listen(config.PORT, () => {
+    console.log(`\n=================================================`);
+    console.log(`🚀 P2P Scope Server running at http://localhost:${config.PORT}`);
+    console.log(`📱 Telegram Mini App available in /public`);
+    console.log(`⚡ Currency pair: ${config.DEFAULT_CRYPTO} / ${config.DEFAULT_FIAT}`);
+    if (config.WEBAPP_URL) {
+      console.log(`🌐 Public WebApp URL: ${config.WEBAPP_URL}`);
+    }
+    console.log(`=================================================\n`);
 
-  // Initialize Telegram Bot
-  initBot();
+    // Initialize Telegram Bot
+    initBot();
 
-  // Start background price monitoring & alert worker
-  startMonitoringWorker();
-});
+    // Start background price monitoring & alert worker
+    startMonitoringWorker();
+  });
+}
 
 /**
  * Background monitoring loop for price alerts
@@ -252,4 +254,6 @@ function startMonitoringWorker() {
   setTimeout(runTick, 3000);
   setInterval(runTick, intervalMs);
 }
+
+module.exports = app;
 
