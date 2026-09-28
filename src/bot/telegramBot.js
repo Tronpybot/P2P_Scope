@@ -51,6 +51,12 @@ function getMainReplyKeyboard(webappUrl) {
 }
 
 function initBot() {
+  if (process.env.STANDBY_MODE === 'true' || process.env.BOT_STANDBY === 'true') {
+    console.log('\n🛡️ [Telegram Bot] Running in STANDBY mode on backup server. Bot polling inactive until failover.');
+    console.log('ℹ️ Web Mini App & API remain 100% active and healthy.\n');
+    return null;
+  }
+
   const token = config.TELEGRAM_BOT_TOKEN;
   if (!token || token.trim() === '' || token === 'your_telegram_bot_token_here') {
     console.warn('\n⚠️ [Telegram Bot] No valid TELEGRAM_BOT_TOKEN provided in .env.');
