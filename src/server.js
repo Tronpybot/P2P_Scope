@@ -32,6 +32,14 @@ let latestMarketCache = {
  * Helper to fetch aggregated market data
  */
 async function fetchAllMarkets(fiat = config.DEFAULT_FIAT, crypto = config.DEFAULT_CRYPTO) {
+  // High-speed 5-second cache to prevent exchange API throttling under heavy user load
+  if (latestMarketCache.updatedAt && latestMarketCache.fiat === fiat && latestMarketCache.crypto === crypto) {
+    const elapsed = Date.now() - new Date(latestMarketCache.updatedAt).getTime();
+    if (elapsed < 5000) {
+      return latestMarketCache;
+    }
+  }
+
   const [binance, bybit] = await Promise.allSettled([
     getBinanceMarket(fiat, crypto),
     getBybitMarket(fiat, crypto)

@@ -7,6 +7,9 @@
 const { fetchBinanceP2P } = require('./binance');
 const { fetchBybitP2P } = require('./bybit');
 
+const offersCache = new Map();
+const CACHE_TTL_MS = 5000; // 5 seconds high-speed TTL cache
+
 /**
  * Fetch and sort all available offers
  * @param {string} fiat E.g. 'DZD'
@@ -16,6 +19,12 @@ const { fetchBybitP2P } = require('./bybit');
  * @param {string} paymentFilter 'all' | 'baridimob' | 'ccp' | etc.
  */
 async function getAvailableOffers(fiat = 'DZD', crypto = 'USDT', tradeType = 'BUY', exchangeFilter = 'all', paymentFilter = 'all') {
+  const cacheKey = `${fiat}_${crypto}_${tradeType}_${exchangeFilter}_${paymentFilter}`;
+  const cached = offersCache.get(cacheKey);
+  if (cached && (Date.now() - cached.timestamp < CACHE_TTL_MS)) {
+    return cached.data;
+  }
+
   const promises = [];
 
   const shouldFetchBinance = exchangeFilter === 'all' || exchangeFilter === 'binance';
@@ -86,7 +95,7 @@ async function getAvailableOffers(fiat = 'DZD', crypto = 'USDT', tradeType = 'BU
     isCheapest: idx === 0
   }));
 
-  return {
+  const result = {
     fiat,
     crypto,
     tradeType,
@@ -98,6 +107,9 @@ async function getAvailableOffers(fiat = 'DZD', crypto = 'USDT', tradeType = 'BU
     offers: allOffers,
     updatedAt: new Date().toISOString()
   };
+
+  offersCache.set(cacheKey, { timestamp: Date.now(), data: result });
+  return result;
 }
 
 module.exports = {
