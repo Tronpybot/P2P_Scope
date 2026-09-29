@@ -101,35 +101,53 @@ const translations = {
     strategyTight: 'ℹ️ السوق متقارب حالياً مع فروقات ضئيلة. تابع التنبيهات لاقتناص الفرص فور حدوثها!',
 
     // Alerts
-    alertGuideTitle: '🔔 *ضبط تنبيهات الأسعار الذكية | Smart Price Alerts* 🎯\n\n',
+    targetQtyLabel: 'الكمية المطلوبة:',
+    anyQty: 'أي كمية',
+    triggerFrequency: 'التكرار:',
+    triggerOnce: 'مرة واحدة فقط 🎯',
+    triggerContinuous: 'تكرار دائم ♾️',
+    triggerTimes: (count) => `${count} مرات`,
+    alertCompleted: '✅ مكتمل',
+    alertGuideTitle: '🔔 *ضبط تنبيهات الأسعار والكميات | Price & Quantity Alerts* 🎯\n\n',
     alertGuideBody: (quickBuy1, quickSell1, curBuy) =>
-      `يمكنك ضبط التنبيه بسهولة بإحدى الطرق التالية:\n\n` +
+      `يمكنك ضبط التنبيه بالسعر والكمية وتكرار الإشعارات بسهولة:\n\n` +
       `1️⃣ *بضغطة واحدة (سريعة):* اختر من الأزرار الجاهزة بالأسفل 👇\n` +
       `2️⃣ *عبر أمر كتابي بالدردشة:*\n` +
-      `   • \`/alert binance BUY ${quickBuy1}\`\n` +
-      `   • \`/alert bybit SELL ${quickSell1}\`\n` +
-      `   • \`/range binance BUY 242 245\`\n` +
-      `3️⃣ *أو عبر التطبيق المصغر:* لضبط التنبيه بالسحب السلس وتحديد المنصة.\n\n` +
+      `   • \`/alert binance BUY ${quickBuy1}\` _(أي كمية، تكرار دائم)_\n` +
+      `   • \`/alert binance BUY ${quickBuy1} 100\` _(كمية ≥ 100 USDT)_\n` +
+      `   • \`/alert binance BUY ${quickBuy1} 100 1\` _(كمية ≥ 100 USDT، مرة واحدة فقط 🎯)_\n` +
+      `   • \`/range binance BUY 242 245 200 1\` _(نطاق مع كمية وتكرار)_\n` +
+      `3️⃣ *أو عبر التطبيق المصغر:* لضبط السعر والكمية بدقة وسلاسة.\n\n` +
       `⚡ *السعر الحالي للشراء التقريبي:* ~${curBuy} DZD`,
-    alertSuccess: (alert, condText) =>
-      `✅ *تم تفعيل تنبيه السعر بنجاح!* 🎯\n\n` +
-      `• *المنصة:* \`${alert.exchange.toUpperCase()}\`\n` +
-      `• *نوع العملية:* \`${alert.tradeType === 'BUY' ? 'شراء USDT' : 'بيع USDT'}\`\n` +
-      `• *الشرط:* عندما يكون السعر ${condText} *${alert.targetPrice} ${alert.fiat}*\n` +
-      `• *معرف التنبيه:* \`${alert.id}\`\n\n` +
-      `⚡ ستتلقى إشعاراً فورياً هنا بمجرد وصول السوق لهذا السعر.`,
-    rangeSuccess: (alert) =>
-      `✅ *تم تفعيل تنبيه النطاق السعري!* 🎯\n\n` +
-      `• *المنصة:* \`${alert.exchange.toUpperCase()}\`\n` +
-      `• *نوع العملية:* \`${alert.tradeType === 'BUY' ? 'شراء USDT' : 'بيع USDT'}\`\n` +
-      `• *النطاق المستهدف:* *${alert.minPrice} - ${alert.maxPrice} ${alert.fiat}*\n` +
-      `• *المعرف:* \`${alert.id}\``,
+    alertSuccess: (alert, condText) => {
+      const qtyText = alert.targetQuantity ? `${alert.targetQuantity} ${alert.crypto}` : 'أي كمية';
+      const trigText = alert.maxTriggers === 1 ? 'مرة واحدة فقط 🎯' : alert.maxTriggers > 1 ? `${alert.maxTriggers} مرات` : 'تكرار دائم ♾️';
+      return `✅ *تم تفعيل تنبيه السعر بنجاح!* 🎯\n\n` +
+        `• *المنصة:* \`${alert.exchange.toUpperCase()}\`\n` +
+        `• *نوع العملية:* \`${alert.tradeType === 'BUY' ? 'شراء USDT' : 'بيع USDT'}\`\n` +
+        `• *شرط السعر:* ${condText} *${alert.targetPrice} ${alert.fiat}*\n` +
+        `• *الكمية المطلوبة:* *${qtyText}*\n` +
+        `• *تكرار الإشعار:* *${trigText}*\n` +
+        `• *معرف التنبيه:* \`${alert.id}\`\n\n` +
+        `⚡ سنخطرك فوراً عند توفر عروض مطابقة لهذه الشروط.`;
+    },
+    rangeSuccess: (alert) => {
+      const qtyText = alert.targetQuantity ? `${alert.targetQuantity} ${alert.crypto}` : 'أي كمية';
+      const trigText = alert.maxTriggers === 1 ? 'مرة واحدة فقط 🎯' : alert.maxTriggers > 1 ? `${alert.maxTriggers} مرات` : 'تكرار دائم ♾️';
+      return `✅ *تم تفعيل تنبيه النطاق السعري!* 🎯\n\n` +
+        `• *المنصة:* \`${alert.exchange.toUpperCase()}\`\n` +
+        `• *نوع العملية:* \`${alert.tradeType === 'BUY' ? 'شراء USDT' : 'بيع USDT'}\`\n` +
+        `• *النطاق المستهدف:* *${alert.minPrice} - ${alert.maxPrice} ${alert.fiat}*\n` +
+        `• *الكمية المطلوبة:* *${qtyText}*\n` +
+        `• *تكرار الإشعار:* *${trigText}*\n` +
+        `• *المعرف:* \`${alert.id}\``;
+    },
     alertLimitExceeded: (maxLimit) => maxLimit === 1
       ? `لقد بلغت الحد الأقصى (تنبيه نشط واحد). شارك رابط الدعوة مع صديق لفتح تنبيه إضافي مجاناً! 🎁`
       : `لقد بلغت الحد الأقصى الحالي (${maxLimit} تنبيهات نشطة). شارك رابط الدعوة مع أصدقائك لفتح المزيد أو احذف تنبيهاً قديماً! 🎁`,
     invalidPrice: '❌ سعر غير صالح. يرجى إدخال رقم صحيح مثل `244.5`.',
     invalidRange: '❌ نطاق غير صالح. يجب أن يكون السعر الأدنى أقل من السعر الأقصى.',
-    rangeGuide: `⚠️ *طريقة ضبط تنبيه لنطاق سعري:*\n\nالصيغة: \`/range <منصة> <BUY|SELL> <أدنى_سعر> <أعلى_سعر>\`\n\n*مثال:*\n• \`/range binance BUY 242.0 245.0\` (إشعار عندما يكون السعر بين 242 و 245 د.ج)`,
+    rangeGuide: `⚠️ *طريقة ضبط تنبيه لنطاق سعري:*\n\nالصيغة: \`/range <منصة> <BUY|SELL> <أدنى_سعر> <أعلى_سعر> [كمية] [تكرار]\`\n\n*مثال:*\n• \`/range binance BUY 242.0 245.0 100 1\``,
     alertDeleted: (id) => `🗑️ تم حذف التنبيه \`${id}\` بنجاح.`,
     alertNotFound: '❌ لم يتم العثور على التنبيه أو أنه محذوف مسبقاً.',
     noActiveAlerts: (max, maxAllowed) =>
@@ -142,14 +160,29 @@ const translations = {
     lastTriggeredLabel: 'آخر إشعار:',
 
     // Notifications
-    alertNotificationTitle: '🚨 *تنبيه سعر P2P تحقق الآن!* 🚨\n\n',
-    alertNotificationBody: (alert, info, isBuy) =>
-      `• *المنصة:* \`${info.exchange.toUpperCase()}\`\n` +
-      `• *الزوج:* *${alert.crypto} / ${alert.fiat}*\n` +
-      `• *العملية:* *${isBuy ? 'شراء USDT' : 'بيع USDT'}*\n` +
-      `• *السعر الحالي:* 💰 *${info.currentPrice.toFixed(2)} ${alert.fiat}*\n` +
-      `• *سبب التنبيه:* ${info.reason}\n\n` +
-      `⚡ اضغط بالأسفل للتداول مباشرة أو فتح العروض!`,
+    alertNotificationTitle: '🚨 *تنبيه سعر وكمية P2P تحقق الآن!* 🚨\n\n',
+    alertNotificationBody: (alert, info, isBuy) => {
+      let b = `• *المنصة:* \`${info.exchange.toUpperCase()}\`\n` +
+        `• *الزوج:* *${alert.crypto} / ${alert.fiat}*\n` +
+        `• *العملية:* *${isBuy ? 'شراء USDT' : 'بيع USDT'}*\n` +
+        `• *السعر الحالي:* 💰 *${info.currentPrice.toFixed(2)} ${alert.fiat}*\n`;
+      if (alert.targetQuantity) {
+        b += `• *الكمية المطلوبة:* *${alert.targetQuantity} ${alert.crypto}* ✅\n`;
+      }
+      if (info.matchedAd?.available) {
+        b += `• *الكمية المتاحة لدى التاجر:* *${info.matchedAd.available.toFixed(1)} ${alert.crypto}*\n`;
+      }
+      b += `• *السبب:* ${info.reason}\n`;
+      const trigCount = info.triggerCount || 1;
+      const trigMax = alert.maxTriggers;
+      if (trigMax > 0) {
+        b += `• *الإشعار:* *${trigCount} / ${trigMax}* ${info.isCompleted ? '(اكتمل التنبيه ✅)' : ''}\n\n`;
+      } else {
+        b += `• *الإشعار:* *#${trigCount}* (تكرار دائم)\n\n`;
+      }
+      b += `⚡ اضغط بالأسفل للتداول مباشرة أو فتح العروض!`;
+      return b;
+    },
 
     // Help
     helpTitle: `📖 *دليل أوامر منظار P2P Scope:*
@@ -158,10 +191,10 @@ const translations = {
 • \`/offers\` - عرض أفضل 5 عروض P2P مع روابط التداول المباشرة
 • \`/prices\` - أسعار الصرف الحية والفوارق على Binance و Bybit و RedotPay
 • \`/spread\` - تحليل الفروقات واستراتيجيات المراجحة
-• \`/alert <منصة> <BUY|SELL> <سعر>\` - تنبيه لسعر محدد
-  _مثال:_ \`/alert binance BUY 244.0\`
-• \`/range <منصة> <BUY|SELL> <أدنى> <أعلى>\` - تنبيه لنطاق سعري
-  _مثال:_ \`/range bybit BUY 242 245\`
+• \`/alert <منصة> <BUY|SELL> <سعر> [كمية] [تكرار]\` - تنبيه لسعر وكمية
+  _مثال:_ \`/alert binance BUY 244.0 100 1\`
+• \`/range <منصة> <BUY|SELL> <أدنى> <أعلى> [كمية] [تكرار]\` - تنبيه لنطاق سعري
+  _مثال:_ \`/range bybit BUY 242 245 200 1\`
 • \`/myalerts\` - استعراض وحذف تنبيهاتك النشطة
 • \`/invite\` - رابط ونظام دعوة الأصدقاء لفتح تنبيهات إضافية
 • \`/lang\` - تغيير لغة البوت (العربية / Français / English)
@@ -266,35 +299,53 @@ const translations = {
     strategyTight: 'ℹ️ Les cours sont très proches actuellement. Activez vos alertes pour saisir les opportunités !',
 
     // Alerts
-    alertGuideTitle: '🔔 *Alertes de Prix Intelligentes | Price Alerts* 🎯\n\n',
+    targetQtyLabel: 'Quantité souhaitée :',
+    anyQty: 'Toute quantité',
+    triggerFrequency: 'Fréquence :',
+    triggerOnce: 'Une seule fois 🎯',
+    triggerContinuous: 'Répété en continu ♾️',
+    triggerTimes: (count) => `${count} fois`,
+    alertCompleted: '✅ Terminé',
+    alertGuideTitle: '🔔 *Alertes de Prix & Quantité | Price Alerts* 🎯\n\n',
     alertGuideBody: (quickBuy1, quickSell1, curBuy) =>
-      `Vous pouvez configurer une alerte facilement :\n\n` +
-      `1️⃣ *En 1 Clic :* Choisissez parmi les boutons prédéfinis ci-dessous 👇\n` +
+      `Vous pouvez configurer une alerte facilement par prix, quantité et fréquence :\n\n` +
+      `1️⃣ *En 1 Clic :* Choisissez parmi les boutons ci-dessous 👇\n` +
       `2️⃣ *Par commande texte :*\n` +
-      `   • \`/alert binance BUY ${quickBuy1}\`\n` +
-      `   • \`/alert bybit SELL ${quickSell1}\`\n` +
-      `   • \`/range binance BUY 242 245\`\n` +
-      `3️⃣ *Via la Mini App :* Avec le curseur visuel interactif.\n\n` +
+      `   • \`/alert binance BUY ${quickBuy1}\` _(toute quantité, continu)_\n` +
+      `   • \`/alert binance BUY ${quickBuy1} 100\` _(quantité ≥ 100 USDT)_\n` +
+      `   • \`/alert binance BUY ${quickBuy1} 100 1\` _(quantité ≥ 100 USDT, 1 seule fois 🎯)_\n` +
+      `   • \`/range binance BUY 242 245 200 1\` _(fourchette, quantité et fréquence)_\n` +
+      `3️⃣ *Via la Mini App :* Avec les champs de saisie visuels.\n\n` +
       `⚡ *Prix d'achat estimé actuel :* ~${curBuy} DZD`,
-    alertSuccess: (alert, condText) =>
-      `✅ *Alerte de prix activée avec succès !* 🎯\n\n` +
-      `• *Plateforme :* \`${alert.exchange.toUpperCase()}\`\n` +
-      `• *Opération :* \`${alert.tradeType === 'BUY' ? 'Achat USDT' : 'Vente USDT'}\`\n` +
-      `• *Condition :* Dès que le prix est ${condText} *${alert.targetPrice} ${alert.fiat}*\n` +
-      `• *ID Alerte :* \`${alert.id}\`\n\n` +
-      `⚡ Vous recevrez une notification instantanée dès que le marché atteindra ce niveau.`,
-    rangeSuccess: (alert) =>
-      `✅ *Alerte de fourchette de prix activée !* 🎯\n\n` +
-      `• *Plateforme :* \`${alert.exchange.toUpperCase()}\`\n` +
-      `• *Opération :* \`${alert.tradeType === 'BUY' ? 'Achat USDT' : 'Vente USDT'}\`\n` +
-      `• *Fourchette cible :* *${alert.minPrice} - ${alert.maxPrice} ${alert.fiat}*\n` +
-      `• *ID Alerte :* \`${alert.id}\``,
+    alertSuccess: (alert, condText) => {
+      const qtyText = alert.targetQuantity ? `${alert.targetQuantity} ${alert.crypto}` : 'Toute quantité';
+      const trigText = alert.maxTriggers === 1 ? 'Une seule fois 🎯' : alert.maxTriggers > 1 ? `${alert.maxTriggers} fois` : 'Répété en continu ♾️';
+      return `✅ *Alerte de prix activée avec succès !* 🎯\n\n` +
+        `• *Plateforme :* \`${alert.exchange.toUpperCase()}\`\n` +
+        `• *Opération :* \`${alert.tradeType === 'BUY' ? 'Achat USDT' : 'Vente USDT'}\`\n` +
+        `• *Condition Prix :* ${condText} *${alert.targetPrice} ${alert.fiat}*\n` +
+        `• *Quantité ciblée :* *${qtyText}*\n` +
+        `• *Fréquence :* *${trigText}*\n` +
+        `• *ID Alerte :* \`${alert.id}\`\n\n` +
+        `⚡ Vous recevrez une notification instantanée dès qu'une offre correspondante apparaîtra.`;
+    },
+    rangeSuccess: (alert) => {
+      const qtyText = alert.targetQuantity ? `${alert.targetQuantity} ${alert.crypto}` : 'Toute quantité';
+      const trigText = alert.maxTriggers === 1 ? 'Une seule fois 🎯' : alert.maxTriggers > 1 ? `${alert.maxTriggers} fois` : 'Répété en continu ♾️';
+      return `✅ *Alerte de fourchette activée !* 🎯\n\n` +
+        `• *Plateforme :* \`${alert.exchange.toUpperCase()}\`\n` +
+        `• *Opération :* \`${alert.tradeType === 'BUY' ? 'Achat USDT' : 'Vente USDT'}\`\n` +
+        `• *Fourchette cible :* *${alert.minPrice} - ${alert.maxPrice} ${alert.fiat}*\n` +
+        `• *Quantité ciblée :* *${qtyText}*\n` +
+        `• *Fréquence :* *${trigText}*\n` +
+        `• *ID Alerte :* \`${alert.id}\``;
+    },
     alertLimitExceeded: (maxLimit) => maxLimit === 1
       ? `Vous avez atteint la limite (1 alerte active). Partagez votre lien de parrainage avec un ami pour débloquer une alerte supplémentaire gratuite ! 🎁`
       : `Vous avez atteint votre limite actuelle (${maxLimit} alertes actives). Parrainez des amis pour en débloquer davantage ou supprimez une ancienne alerte ! 🎁`,
     invalidPrice: '❌ Prix invalide. Veuillez entrer un nombre valide comme `244.5`.',
     invalidRange: '❌ Fourchette invalide. Le prix minimum doit être inférieur au prix maximum.',
-    rangeGuide: `⚠️ *Comment définir une alerte par fourchette :*\n\nSyntaxe : \`/range <plateforme> <BUY|SELL> <prix_min> <prix_max>\`\n\n*Exemple :*\n• \`/range binance BUY 242.0 245.0\``,
+    rangeGuide: `⚠️ *Comment définir une alerte par fourchette :*\n\nSyntaxe : \`/range <plateforme> <BUY|SELL> <prix_min> <prix_max> [quantité] [déclenchements]\`\n\n*Exemple :*\n• \`/range binance BUY 242.0 245.0 100 1\``,
     alertDeleted: (id) => `🗑️ Alerte \`${id}\` supprimée avec succès.`,
     alertNotFound: '❌ Alerte introuvable ou déjà supprimée.',
     noActiveAlerts: (max, maxAllowed) =>
@@ -307,14 +358,29 @@ const translations = {
     lastTriggeredLabel: 'Dernier déclenchement :',
 
     // Notifications
-    alertNotificationTitle: '🚨 *Alerte de Prix P2P Déclenchée !* 🚨\n\n',
-    alertNotificationBody: (alert, info, isBuy) =>
-      `• *Plateforme :* \`${info.exchange.toUpperCase()}\`\n` +
-      `• *Paire :* *${alert.crypto} / ${alert.fiat}*\n` +
-      `• *Opération :* *${isBuy ? 'Achat USDT' : 'Vente USDT'}*\n` +
-      `• *Prix Actuel :* 💰 *${info.currentPrice.toFixed(2)} ${alert.fiat}*\n` +
-      `• *Condition vérifiée :* ${info.reason}\n\n` +
-      `⚡ Cliquez ci-dessous pour trader directement ou voir les offres !`,
+    alertNotificationTitle: '🚨 *Alerte Prix & Quantité P2P Déclenchée !* 🚨\n\n',
+    alertNotificationBody: (alert, info, isBuy) => {
+      let b = `• *Plateforme :* \`${info.exchange.toUpperCase()}\`\n` +
+        `• *Paire :* *${alert.crypto} / ${alert.fiat}*\n` +
+        `• *Opération :* *${isBuy ? 'Achat USDT' : 'Vente USDT'}*\n` +
+        `• *Prix Actuel :* 💰 *${info.currentPrice.toFixed(2)} ${alert.fiat}*\n`;
+      if (alert.targetQuantity) {
+        b += `• *Quantité demandée :* *${alert.targetQuantity} ${alert.crypto}* ✅\n`;
+      }
+      if (info.matchedAd?.available) {
+        b += `• *Quantité dispo chez le marchand :* *${info.matchedAd.available.toFixed(1)} ${alert.crypto}*\n`;
+      }
+      b += `• *Condition :* ${info.reason}\n`;
+      const trigCount = info.triggerCount || 1;
+      const trigMax = alert.maxTriggers;
+      if (trigMax > 0) {
+        b += `• *Déclenchement :* *${trigCount} / ${trigMax}* ${info.isCompleted ? '(Alerte terminée ✅)' : ''}\n\n`;
+      } else {
+        b += `• *Déclenchement :* *#${trigCount}* (Répété)\n\n`;
+      }
+      b += `⚡ Cliquez ci-dessous pour trader directement ou voir les offres !`;
+      return b;
+    },
 
     // Help
     helpTitle: `📖 *Guide des Commandes P2P Scope :*
@@ -323,10 +389,10 @@ const translations = {
 • \`/offers\` - Top 5 des offres P2P avec liens de trading directs
 • \`/prices\` - Taux de change en direct et spreads sur Binance, Bybit et RedotPay
 • \`/spread\` - Analyse des écarts et stratégies d'arbitrage
-• \`/alert <plateforme> <BUY|SELL> <prix>\` - Alerte sur prix fixe
-  _Exemple :_ \`/alert binance BUY 244.0\`
-• \`/range <plateforme> <BUY|SELL> <min> <max>\` - Alerte par fourchette
-  _Exemple :_ \`/range bybit BUY 242 245\`
+• \`/alert <plateforme> <BUY|SELL> <prix> [quantité] [déclenchements]\` - Alerte sur prix fixe
+  _Exemple :_ \`/alert binance BUY 244.0 100 1\`
+• \`/range <plateforme> <BUY|SELL> <min> <max> [quantité] [déclenchements]\` - Alerte par fourchette
+  _Exemple :_ \`/range bybit BUY 242 245 200 1\`
 • \`/myalerts\` - Afficher et supprimer vos alertes actives
 • \`/invite\` - Lien et statistiques de parrainage pour débloquer des alertes
 • \`/lang\` - Changer la langue du bot (العربية / Français / English)
@@ -431,35 +497,53 @@ const translations = {
     strategyTight: 'ℹ️ Markets are closely matched right now with minimal spread. Watch alerts for upcoming spikes!',
 
     // Alerts
-    alertGuideTitle: '🔔 *Smart Price Alerts* 🎯\n\n',
+    targetQtyLabel: 'Target Quantity:',
+    anyQty: 'Any quantity',
+    triggerFrequency: 'Frequency:',
+    triggerOnce: 'Once only 🎯',
+    triggerContinuous: 'Continuous ♾️',
+    triggerTimes: (count) => `${count} times`,
+    alertCompleted: '✅ Completed',
+    alertGuideTitle: '🔔 *Price & Quantity Alerts* 🎯\n\n',
     alertGuideBody: (quickBuy1, quickSell1, curBuy) =>
-      `You can easily set up an alert:\n\n` +
+      `You can easily set up an alert with price, quantity, and repeat frequency:\n\n` +
       `1️⃣ *1-Click Preset:* Choose from the ready buttons below 👇\n` +
       `2️⃣ *Via chat command:*\n` +
-      `   • \`/alert binance BUY ${quickBuy1}\`\n` +
-      `   • \`/alert bybit SELL ${quickSell1}\`\n` +
-      `   • \`/range binance BUY 242 245\`\n` +
-      `3️⃣ *Via Mini App:* Use the visual slider and select exchange.\n\n` +
+      `   • \`/alert binance BUY ${quickBuy1}\` _(any quantity, continuous)_\n` +
+      `   • \`/alert binance BUY ${quickBuy1} 100\` _(quantity ≥ 100 USDT)_\n` +
+      `   • \`/alert binance BUY ${quickBuy1} 100 1\` _(quantity ≥ 100 USDT, once only 🎯)_\n` +
+      `   • \`/range binance BUY 242 245 200 1\` _(price range with quantity and triggers)_\n` +
+      `3️⃣ *Via Mini App:* Use visual fields with interactive sliders.\n\n` +
       `⚡ *Current estimated buy price:* ~${curBuy} DZD`,
-    alertSuccess: (alert, condText) =>
-      `✅ *Price Alert Activated Successfully!* 🎯\n\n` +
-      `• *Exchange:* \`${alert.exchange.toUpperCase()}\`\n` +
-      `• *Action:* \`${alert.tradeType === 'BUY' ? 'Buy USDT' : 'Sell USDT'}\`\n` +
-      `• *Trigger:* When price is ${condText} *${alert.targetPrice} ${alert.fiat}*\n` +
-      `• *Alert ID:* \`${alert.id}\`\n\n` +
-      `⚡ You will receive an instant notification here as soon as this price is hit.`,
-    rangeSuccess: (alert) =>
-      `✅ *Price Range Alert Activated!* 🎯\n\n` +
-      `• *Exchange:* \`${alert.exchange.toUpperCase()}\`\n` +
-      `• *Action:* \`${alert.tradeType === 'BUY' ? 'Buy USDT' : 'Sell USDT'}\`\n` +
-      `• *Target Range:* *${alert.minPrice} - ${alert.maxPrice} ${alert.fiat}*\n` +
-      `• *Alert ID:* \`${alert.id}\``,
+    alertSuccess: (alert, condText) => {
+      const qtyText = alert.targetQuantity ? `${alert.targetQuantity} ${alert.crypto}` : 'Any quantity';
+      const trigText = alert.maxTriggers === 1 ? 'Once only 🎯' : alert.maxTriggers > 1 ? `${alert.maxTriggers} times` : 'Continuous ♾️';
+      return `✅ *Price Alert Activated Successfully!* 🎯\n\n` +
+        `• *Exchange:* \`${alert.exchange.toUpperCase()}\`\n` +
+        `• *Action:* \`${alert.tradeType === 'BUY' ? 'Buy USDT' : 'Sell USDT'}\`\n` +
+        `• *Price Target:* ${condText} *${alert.targetPrice} ${alert.fiat}*\n` +
+        `• *Target Quantity:* *${qtyText}*\n` +
+        `• *Frequency:* *${trigText}*\n` +
+        `• *Alert ID:* \`${alert.id}\`\n\n` +
+        `⚡ You will receive an instant push notification as soon as matching offers are found.`;
+    },
+    rangeSuccess: (alert) => {
+      const qtyText = alert.targetQuantity ? `${alert.targetQuantity} ${alert.crypto}` : 'Any quantity';
+      const trigText = alert.maxTriggers === 1 ? 'Once only 🎯' : alert.maxTriggers > 1 ? `${alert.maxTriggers} times` : 'Continuous ♾️';
+      return `✅ *Price Range Alert Activated!* 🎯\n\n` +
+        `• *Exchange:* \`${alert.exchange.toUpperCase()}\`\n` +
+        `• *Action:* \`${alert.tradeType === 'BUY' ? 'Buy USDT' : 'Sell USDT'}\`\n` +
+        `• *Target Range:* *${alert.minPrice} - ${alert.maxPrice} ${alert.fiat}*\n` +
+        `• *Target Quantity:* *${qtyText}*\n` +
+        `• *Frequency:* *${trigText}*\n` +
+        `• *Alert ID:* \`${alert.id}\``;
+    },
     alertLimitExceeded: (maxLimit) => maxLimit === 1
       ? `You have reached the maximum limit (1 active alert). Share your referral link with a friend to unlock an extra alert for free! 🎁`
       : `You have reached your current limit (${maxLimit} active alerts). Invite friends to unlock more or delete an old alert! 🎁`,
     invalidPrice: '❌ Invalid price. Please enter a valid number such as `244.5`.',
     invalidRange: '❌ Invalid range. Minimum price must be less than maximum price.',
-    rangeGuide: `⚠️ *How to set a price range alert:*\n\nFormat: \`/range <exchange> <BUY|SELL> <min_price> <max_price>\`\n\n*Example:*\n• \`/range binance BUY 242.0 245.0\``,
+    rangeGuide: `⚠️ *How to set a price range alert:*\n\nFormat: \`/range <exchange> <BUY|SELL> <min_price> <max_price> [quantity] [triggers]\`\n\n*Example:*\n• \`/range binance BUY 242.0 245.0 100 1\``,
     alertDeleted: (id) => `🗑️ Alert \`${id}\` deleted successfully.`,
     alertNotFound: '❌ Alert not found or already deleted.',
     noActiveAlerts: (max, maxAllowed) =>
@@ -472,14 +556,29 @@ const translations = {
     lastTriggeredLabel: 'Last triggered:',
 
     // Notifications
-    alertNotificationTitle: '🚨 *P2P Price Alert Triggered!* 🚨\n\n',
-    alertNotificationBody: (alert, info, isBuy) =>
-      `• *Exchange:* \`${info.exchange.toUpperCase()}\`\n` +
-      `• *Pair:* *${alert.crypto} / ${alert.fiat}*\n` +
-      `• *Action:* *${isBuy ? 'Buy USDT' : 'Sell USDT'}*\n` +
-      `• *Current Price:* 💰 *${info.currentPrice.toFixed(2)} ${alert.fiat}*\n` +
-      `• *Reason:* ${info.reason}\n\n` +
-      `⚡ Tap below to trade directly or view live offers!`,
+    alertNotificationTitle: '🚨 *P2P Price & Quantity Alert Triggered!* 🚨\n\n',
+    alertNotificationBody: (alert, info, isBuy) => {
+      let b = `• *Exchange:* \`${info.exchange.toUpperCase()}\`\n` +
+        `• *Pair:* *${alert.crypto} / ${alert.fiat}*\n` +
+        `• *Action:* *${isBuy ? 'Buy USDT' : 'Sell USDT'}*\n` +
+        `• *Current Price:* 💰 *${info.currentPrice.toFixed(2)} ${alert.fiat}*\n`;
+      if (alert.targetQuantity) {
+        b += `• *Requested Quantity:* *${alert.targetQuantity} ${alert.crypto}* ✅\n`;
+      }
+      if (info.matchedAd?.available) {
+        b += `• *Merchant Available Quantity:* *${info.matchedAd.available.toFixed(1)} ${alert.crypto}*\n`;
+      }
+      b += `• *Reason:* ${info.reason}\n`;
+      const trigCount = info.triggerCount || 1;
+      const trigMax = alert.maxTriggers;
+      if (trigMax > 0) {
+        b += `• *Notification:* *${trigCount} / ${trigMax}* ${info.isCompleted ? '(Alert Completed ✅)' : ''}\n\n`;
+      } else {
+        b += `• *Notification:* *#${trigCount}* (Continuous)\n\n`;
+      }
+      b += `⚡ Tap below to trade directly or view live offers!`;
+      return b;
+    },
 
     // Help
     helpTitle: `📖 *P2P Scope Bot Commands Guide:*
@@ -488,10 +587,10 @@ const translations = {
 • \`/offers\` - Top 5 P2P offers with direct trade links
 • \`/prices\` - Live market rates & spreads on Binance, Bybit & RedotPay
 • \`/spread\` - Spread analysis & arbitrage opportunities
-• \`/alert <exchange> <BUY|SELL> <price>\` - Fixed target price alert
-  _Example:_ \`/alert binance BUY 244.0\`
-• \`/range <exchange> <BUY|SELL> <min> <max>\` - Price range alert
-  _Example:_ \`/range bybit BUY 242 245\`
+• \`/alert <exchange> <BUY|SELL> <price> [quantity] [triggers]\` - Fixed price & quantity alert
+  _Example:_ \`/alert binance BUY 244.0 100 1\`
+• \`/range <exchange> <BUY|SELL> <min> <max> [quantity] [triggers]\` - Price range alert
+  _Example:_ \`/range bybit BUY 242 245 200 1\`
 • \`/myalerts\` - View and delete your active alerts
 • \`/invite\` - Friend referral link to unlock more alerts
 • \`/lang\` - Switch bot language (العربية / Français / English)

@@ -314,6 +314,24 @@
           </div>
         </div>
 
+        <!-- Target Quantity & Trigger Frequency Grid -->
+        <div class="form-row-2" id="group-qty-triggers">
+          <div class="form-group">
+            <label><span id="lbl-target-qty-txt">الكمية المطلوبة</span> (<span class="modal-crypto-label">USDT</span>)</label>
+            <input type="number" step="1" min="1" id="input-target-qty" placeholder="اختياري: مثال 100">
+            <span class="field-hint" id="hint-target-qty" style="font-size: 0.68rem; color: var(--text-dim); margin-top: 3px; display: block;">اتركه فارغاً لأي كمية</span>
+          </div>
+          <div class="form-group">
+            <label id="lbl-max-triggers-txt">تكرار الإشعار</label>
+            <select id="select-max-triggers" class="form-select">
+              <option value="0" id="opt-trig-repeat" selected>تكرار دائم ♾️</option>
+              <option value="1" id="opt-trig-once">مرة واحدة فقط 🎯</option>
+              <option value="3" id="opt-trig-3">3 مرات كحد أقصى</option>
+              <option value="5" id="opt-trig-5">5 مرات كحد أقصى</option>
+            </select>
+          </div>
+        </div>
+
         <!-- Background Auto-synced Chat ID (Handled in background) -->
         <input type="hidden" id="input-chat-id" name="chatId" value="748326925">
         <div class="modal-bg-sync-banner" id="modal-sync-banner">

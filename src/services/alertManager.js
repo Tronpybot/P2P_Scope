@@ -61,6 +61,9 @@ function addAlert({
   targetPrice = null,
   minPrice = null,
   maxPrice = null,
+  targetQuantity = null, // Desired trade quantity in USDT (optional)
+  quantity = null,       // alias for targetQuantity
+  maxTriggers = 0,       // Max times to trigger (0 = continuous/unlimited, 1 = once, etc.)
   fiat = 'DZD',
   crypto = 'USDT',
   note = ''
@@ -108,6 +111,13 @@ function addAlert({
     }
   }
 
+  // Parse quantity and maxTriggers
+  const rawQty = targetQuantity != null ? parseFloat(targetQuantity) : (quantity != null ? parseFloat(quantity) : null);
+  const finalQty = (!isNaN(rawQty) && rawQty > 0) ? rawQty : null;
+
+  const rawTrig = maxTriggers != null ? parseInt(maxTriggers, 10) : 0;
+  const finalMaxTriggers = (!isNaN(rawTrig) && rawTrig > 0) ? rawTrig : 0;
+
   const alert = {
     id: `alt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
     chatId: String(chatId),
@@ -117,6 +127,9 @@ function addAlert({
     targetPrice: targetPrice != null ? parseFloat(targetPrice) : null,
     minPrice: minPrice != null ? parseFloat(minPrice) : null,
     maxPrice: maxPrice != null ? parseFloat(maxPrice) : null,
+    targetQuantity: finalQty,
+    maxTriggers: finalMaxTriggers,
+    triggerCount: 0,
     fiat: fiat.toUpperCase(),
     crypto: crypto.toUpperCase(),
     active: true,
@@ -172,7 +185,7 @@ function toggleAlert(alertId, active, chatId = null) {
 }
 
 /**
- * Check active alerts against latest market prices
+ * Check active alerts against latest market prices and order book quantities
  * @param {object} marketData E.g. { binance: {...}, bybit: {...} }
  * @param {Function} onTrigger Callback: (alert, triggerInfo) => Promise<void>
  */
@@ -182,6 +195,13 @@ async function checkAlerts(marketData, onTrigger) {
 
   for (const alert of alerts) {
     if (!alert.active) continue;
+
+    // Check if alert reached its maximum trigger count
+    if (alert.maxTriggers > 0 && (alert.triggerCount || 0) >= alert.maxTriggers) {
+      alert.active = false;
+      saveAlerts();
+      continue;
+    }
 
     // Check cooldown
     if (alert.lastTriggeredAt) {
@@ -200,43 +220,108 @@ async function checkAlerts(marketData, onTrigger) {
       const exMarket = marketData[exKey];
       if (!exMarket) continue;
 
-      // Extract current price based on tradeType
-      // If alert is BUY: check bestBuy price
-      // If alert is SELL: check bestSell price
-      const currentPrice = alert.tradeType === 'BUY' ? exMarket.bestBuy : exMarket.bestSell;
-      if (!currentPrice) continue;
+      const isBuy = alert.tradeType === 'BUY';
+      const sideData = isBuy ? exMarket.buy : exMarket.sell;
+      const ads = sideData?.ads || [];
 
       let isTriggered = false;
       let reason = '';
+      let matchedPrice = isBuy ? exMarket.bestBuy : exMarket.bestSell;
+      let matchedAd = null;
 
-      if (alert.condition === 'BELOW' && currentPrice <= alert.targetPrice) {
-        isTriggered = true;
-        reason = `Price (${currentPrice} ${alert.fiat}) dropped to or below target (${alert.targetPrice} ${alert.fiat})`;
-      } else if (alert.condition === 'ABOVE' && currentPrice >= alert.targetPrice) {
-        isTriggered = true;
-        reason = `Price (${currentPrice} ${alert.fiat}) reached or rose above target (${alert.targetPrice} ${alert.fiat})`;
-      } else if (alert.condition === 'RANGE' && currentPrice >= alert.minPrice && currentPrice <= alert.maxPrice) {
-        isTriggered = true;
-        reason = `Price (${currentPrice} ${alert.fiat}) entered target range [${alert.minPrice} - ${alert.maxPrice} ${alert.fiat}]`;
+      // 1. If user set a specific target quantity (USDT amount)
+      if (alert.targetQuantity && alert.targetQuantity > 0) {
+        const reqQty = alert.targetQuantity;
+
+        const candidateAds = ads.filter(ad => {
+          if (!ad.price) return false;
+
+          // Price condition check
+          let priceMatch = false;
+          if (alert.condition === 'BELOW' && ad.price <= alert.targetPrice) priceMatch = true;
+          else if (alert.condition === 'ABOVE' && ad.price >= alert.targetPrice) priceMatch = true;
+          else if (alert.condition === 'RANGE' && ad.price >= alert.minPrice && ad.price <= alert.maxPrice) priceMatch = true;
+
+          if (!priceMatch) return false;
+
+          // Quantity check: advertiser must have enough crypto available
+          const available = ad.available || 0;
+          if (available < reqQty) return false;
+
+          // Order limits check: trade value must fit advertiser's min and max limits
+          const tradeFiatVal = reqQty * ad.price;
+          if (ad.minLimit && tradeFiatVal < ad.minLimit) return false;
+          if (ad.maxLimit && tradeFiatVal > ad.maxLimit) return false;
+
+          return true;
+        });
+
+        if (candidateAds.length > 0) {
+          // Sort by best price: lowest first for BUY, highest first for SELL
+          candidateAds.sort((a, b) => isBuy ? a.price - b.price : b.price - a.price);
+          matchedAd = candidateAds[0];
+          matchedPrice = matchedAd.price;
+          isTriggered = true;
+
+          const qtyText = `(الكمية المطلوبة: ${reqQty} ${alert.crypto} متاحة من ${matchedAd.available.toFixed(1)})`;
+          if (alert.condition === 'BELOW') {
+            reason = `السعر (${matchedPrice} ${alert.fiat}) وصل لهدفك (≤ ${alert.targetPrice} ${alert.fiat}) ${qtyText}`;
+          } else if (alert.condition === 'ABOVE') {
+            reason = `السعر (${matchedPrice} ${alert.fiat}) وصل لهدفك (≥ ${alert.targetPrice} ${alert.fiat}) ${qtyText}`;
+          } else {
+            reason = `السعر (${matchedPrice} ${alert.fiat}) دخل النطاق [${alert.minPrice} - ${alert.maxPrice}] ${qtyText}`;
+          }
+        }
+      } else {
+        // 2. Standard check without quantity filter
+        if (!matchedPrice) continue;
+
+        if (alert.condition === 'BELOW' && matchedPrice <= alert.targetPrice) {
+          isTriggered = true;
+          reason = `Price (${matchedPrice} ${alert.fiat}) dropped to or below target (${alert.targetPrice} ${alert.fiat})`;
+        } else if (alert.condition === 'ABOVE' && matchedPrice >= alert.targetPrice) {
+          isTriggered = true;
+          reason = `Price (${matchedPrice} ${alert.fiat}) reached or rose above target (${alert.targetPrice} ${alert.fiat})`;
+        } else if (alert.condition === 'RANGE' && matchedPrice >= alert.minPrice && matchedPrice <= alert.maxPrice) {
+          isTriggered = true;
+          reason = `Price (${matchedPrice} ${alert.fiat}) entered target range [${alert.minPrice} - ${alert.maxPrice} ${alert.fiat}]`;
+        }
+
+        if (isTriggered && ads.length > 0) {
+          matchedAd = ads[0];
+        }
       }
 
       if (isTriggered) {
+        alert.triggerCount = (alert.triggerCount || 0) + 1;
         alert.lastTriggeredAt = new Date().toISOString();
+
+        let isCompleted = false;
+        if (alert.maxTriggers > 0 && alert.triggerCount >= alert.maxTriggers) {
+          alert.active = false;
+          isCompleted = true;
+        }
+
         saveAlerts();
 
         if (typeof onTrigger === 'function') {
           try {
             await onTrigger(alert, {
               exchange: exKey,
-              currentPrice,
+              currentPrice: matchedPrice,
               reason,
+              matchedAd,
+              targetQuantity: alert.targetQuantity || null,
+              triggerCount: alert.triggerCount,
+              maxTriggers: alert.maxTriggers,
+              isCompleted,
               market: exMarket
             });
           } catch (triggerErr) {
             console.error(`[AlertManager] Error dispatching alert ${alert.id}:`, triggerErr.message);
           }
         }
-        // Avoid duplicate triggers across both exchanges in the same tick if 'all' was specified
+        // Avoid duplicate triggers across multiple exchanges in the same tick
         break;
       }
     }

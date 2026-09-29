@@ -132,6 +132,9 @@ app.post('/api/alerts', (req, res) => {
       targetPrice,
       minPrice,
       maxPrice,
+      targetQuantity,
+      quantity,
+      maxTriggers,
       fiat,
       crypto,
       note
@@ -145,6 +148,8 @@ app.post('/api/alerts', (req, res) => {
       targetPrice,
       minPrice,
       maxPrice,
+      targetQuantity: targetQuantity != null ? targetQuantity : quantity,
+      maxTriggers,
       fiat: fiat || config.DEFAULT_FIAT,
       crypto: crypto || config.DEFAULT_CRYPTO,
       note

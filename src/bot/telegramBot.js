@@ -206,12 +206,14 @@ function registerHandlers() {
     await sendSpreadAnalysis(msg.chat.id);
   });
 
-  // 5. /alert command: /alert <exchange> <BUY|SELL> <price>
-  bot.onText(/\/alert(?:\s+(binance|bybit|all))?(?:\s+(buy|sell))?(?:\s+([\d.]+))?/i, (msg, match) => {
+  // 5. /alert command: /alert <exchange> <BUY|SELL> <price> [quantity] [maxTriggers]
+  bot.onText(/\/alert(?:\s+(binance|bybit|all))?(?:\s+(buy|sell))?(?:\s+([\d.]+))?(?:\s+([\d.]+))?(?:\s+(\d+))?/i, (msg, match) => {
     const chatId = msg.chat.id;
     const exchange = match[1];
     const tradeType = match[2];
     const priceStr = match[3];
+    const qtyStr = match[4];
+    const trigStr = match[5];
     const lang = getUserLang(chatId);
     const tr = t(lang);
 
@@ -224,6 +226,9 @@ function registerHandlers() {
       return safeSendMessage(chatId, tr.invalidPrice, { parse_mode: 'Markdown' });
     }
 
+    const targetQuantity = qtyStr ? parseFloat(qtyStr) : null;
+    const maxTriggers = trigStr ? parseInt(trigStr, 10) : 0;
+
     const tType = tradeType.toUpperCase();
     const cond = tType === 'BUY' ? 'BELOW' : 'ABOVE';
 
@@ -234,6 +239,8 @@ function registerHandlers() {
         tradeType: tType,
         condition: cond,
         targetPrice: price,
+        targetQuantity: (!isNaN(targetQuantity) && targetQuantity > 0) ? targetQuantity : null,
+        maxTriggers: (!isNaN(maxTriggers) && maxTriggers > 0) ? maxTriggers : 0,
         fiat: config.DEFAULT_FIAT,
         crypto: config.DEFAULT_CRYPTO
       });
@@ -261,13 +268,15 @@ function registerHandlers() {
     }
   });
 
-  // 6. /range command: /range <exchange> <BUY|SELL> <min> <max>
-  bot.onText(/\/range(?:\s+(binance|bybit|all))?(?:\s+(buy|sell))?(?:\s+([\d.]+))?(?:\s+([\d.]+))?/i, (msg, match) => {
+  // 6. /range command: /range <exchange> <BUY|SELL> <min> <max> [quantity] [maxTriggers]
+  bot.onText(/\/range(?:\s+(binance|bybit|all))?(?:\s+(buy|sell))?(?:\s+([\d.]+))?(?:\s+([\d.]+))?(?:\s+([\d.]+))?(?:\s+(\d+))?/i, (msg, match) => {
     const chatId = msg.chat.id;
     const exchange = match[1];
     const tradeType = match[2];
     const minStr = match[3];
     const maxStr = match[4];
+    const qtyStr = match[5];
+    const trigStr = match[6];
     const lang = getUserLang(chatId);
     const tr = t(lang);
 
@@ -282,6 +291,9 @@ function registerHandlers() {
       return safeSendMessage(chatId, tr.invalidRange);
     }
 
+    const targetQuantity = qtyStr ? parseFloat(qtyStr) : null;
+    const maxTriggers = trigStr ? parseInt(trigStr, 10) : 0;
+
     try {
       const alert = alertManager.addAlert({
         chatId,
@@ -290,6 +302,8 @@ function registerHandlers() {
         condition: 'RANGE',
         minPrice,
         maxPrice,
+        targetQuantity: (!isNaN(targetQuantity) && targetQuantity > 0) ? targetQuantity : null,
+        maxTriggers: (!isNaN(maxTriggers) && maxTriggers > 0) ? maxTriggers : 0,
         fiat: config.DEFAULT_FIAT,
         crypto: config.DEFAULT_CRYPTO
       });
@@ -878,11 +892,17 @@ async function sendUserAlerts(chatId) {
       ? `[${alt.minPrice} - ${alt.maxPrice} ${alt.fiat}]` 
       : `${alt.condition === 'BELOW' ? '≤' : '≥'} ${alt.targetPrice} ${alt.fiat}`;
 
+    const qtyStr = alt.targetQuantity ? `${alt.targetQuantity} ${alt.crypto}` : tr.anyQty;
+    const trigStr = alt.maxTriggers === 1 ? tr.triggerOnce : alt.maxTriggers > 1 ? `${alt.triggerCount || 0}/${alt.maxTriggers}` : tr.triggerContinuous;
+    const isCompleted = alt.maxTriggers > 0 && (alt.triggerCount || 0) >= alt.maxTriggers;
+
     text += `*${idx + 1}.* \`${alt.exchange.toUpperCase()}\` • \`${isBuy ? 'BUY' : 'SELL'}\`\n`;
-    text += `   Target: *${targetDesc}*\n`;
-    text += `   Status: ${alt.active ? tr.alertStatusActive : tr.alertStatusPaused}\n`;
+    text += `   • الهدف: *${targetDesc}*\n`;
+    text += `   • ${tr.targetQtyLabel} *${qtyStr}*\n`;
+    text += `   • ${tr.triggerFrequency} *${trigStr}*\n`;
+    text += `   • الحالة: ${isCompleted ? tr.alertCompleted : alt.active ? tr.alertStatusActive : tr.alertStatusPaused}\n`;
     if (alt.lastTriggeredAt) {
-      text += `   ${tr.lastTriggeredLabel} _${new Date(alt.lastTriggeredAt).toLocaleTimeString()}_\n`;
+      text += `   • ${tr.lastTriggeredLabel} _${new Date(alt.lastTriggeredAt).toLocaleTimeString()}_\n`;
     }
     text += `\n`;
 

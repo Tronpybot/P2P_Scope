@@ -75,7 +75,17 @@ const i18n = {
     modalMyAlertsTitle: '📋 تنبيهاتي النشطة',
     modalMyAlertsSub: 'إشعارات فورية تصلك على تيليجرام',
     addNewAlertQuick: '➕ ضبط تنبيه جديد',
-    close: 'إغلاق'
+    close: 'إغلاق',
+    targetQtyLabel: 'الكمية المطلوبة',
+    targetQtyPlaceholder: 'اختياري: مثال 100',
+    targetQtyHint: 'اتركه فارغاً لأي كمية',
+    maxTriggersLabel: 'تكرار الإشعار',
+    optTrigRepeat: 'تكرار دائم ♾️',
+    optTrigOnce: 'مرة واحدة فقط 🎯',
+    optTrig3: '3 مرات كحد أقصى',
+    optTrig5: '5 مرات كحد أقصى',
+    anyQty: 'أي كمية',
+    alertCompleted: 'مكتمل'
   },
   en: {
     dir: 'ltr',
@@ -148,7 +158,17 @@ const i18n = {
     modalMyAlertsTitle: '📋 My Active Alerts',
     modalMyAlertsSub: 'Real-time Telegram notifications',
     addNewAlertQuick: '➕ Set New Alert',
-    close: 'Close'
+    close: 'Close',
+    targetQtyLabel: 'Target Quantity',
+    targetQtyPlaceholder: 'Optional: e.g. 100',
+    targetQtyHint: 'Leave empty for any quantity',
+    maxTriggersLabel: 'Trigger Frequency',
+    optTrigRepeat: 'Continuous ♾️',
+    optTrigOnce: 'Once only 🎯',
+    optTrig3: 'Max 3 times',
+    optTrig5: 'Max 5 times',
+    anyQty: 'Any qty',
+    alertCompleted: 'Completed'
   },
   fr: {
     dir: 'ltr',
@@ -221,7 +241,17 @@ const i18n = {
     modalMyAlertsTitle: '📋 Mes Alertes Actives',
     modalMyAlertsSub: 'Notifications Telegram en direct',
     addNewAlertQuick: '➕ Nouvelle alerte',
-    close: 'Fermer'
+    close: 'Fermer',
+    targetQtyLabel: 'Quantité souhaitée',
+    targetQtyPlaceholder: 'Optionnel: ex. 100',
+    targetQtyHint: 'Laissez vide pour toute quantité',
+    maxTriggersLabel: 'Fréquence d\'alerte',
+    optTrigRepeat: 'En continu ♾️',
+    optTrigOnce: 'Une seule fois 🎯',
+    optTrig3: '3 fois max',
+    optTrig5: '5 fois max',
+    anyQty: 'Toute quantité',
+    alertCompleted: 'Terminé'
   }
 };
 
@@ -344,6 +374,15 @@ const elements = {
   inputChatId: document.getElementById('input-chat-id'),
   lblChatIdTxt: document.getElementById('lbl-chat-id-txt'),
   lblChatIdHelp: document.getElementById('lbl-chat-id-help'),
+  lblTargetQtyTxt: document.getElementById('lbl-target-qty-txt'),
+  inputTargetQty: document.getElementById('input-target-qty'),
+  hintTargetQty: document.getElementById('hint-target-qty'),
+  lblMaxTriggersTxt: document.getElementById('lbl-max-triggers-txt'),
+  selectMaxTriggers: document.getElementById('select-max-triggers'),
+  optTrigRepeat: document.getElementById('opt-trig-repeat'),
+  optTrigOnce: document.getElementById('opt-trig-once'),
+  optTrig3: document.getElementById('opt-trig-3'),
+  optTrig5: document.getElementById('opt-trig-5'),
   saveAlertBtn: document.getElementById('save-alert-btn'),
   modalFiatLabels: document.querySelectorAll('.modal-fiat-label'),
 
@@ -445,6 +484,14 @@ function applyLanguage(lang) {
   elements.lblMinPriceTxt.textContent = t.minPriceLabel;
   elements.lblMaxPriceTxt.textContent = t.maxPriceLabel;
   if (elements.lblChatIdHelp) elements.lblChatIdHelp.textContent = t.chatIdHelp;
+  if (elements.lblTargetQtyTxt) elements.lblTargetQtyTxt.textContent = t.targetQtyLabel;
+  if (elements.inputTargetQty) elements.inputTargetQty.placeholder = t.targetQtyPlaceholder;
+  if (elements.hintTargetQty) elements.hintTargetQty.textContent = t.targetQtyHint;
+  if (elements.lblMaxTriggersTxt) elements.lblMaxTriggersTxt.textContent = t.maxTriggersLabel;
+  if (elements.optTrigRepeat) elements.optTrigRepeat.textContent = t.optTrigRepeat;
+  if (elements.optTrigOnce) elements.optTrigOnce.textContent = t.optTrigOnce;
+  if (elements.optTrig3) elements.optTrig3.textContent = t.optTrig3;
+  if (elements.optTrig5) elements.optTrig5.textContent = t.optTrig5;
   elements.cancelModalBtn.textContent = t.cancel;
   elements.saveAlertBtn.textContent = t.createAlertSubmit;
 
@@ -704,6 +751,8 @@ function triggerHaptic(type = 'light') {
 
 function openModal() {
   elements.modalFiatLabels.forEach(el => el.textContent = state.fiat);
+  const cryptoLabels = document.querySelectorAll('.modal-crypto-label');
+  cryptoLabels.forEach(el => el.textContent = state.crypto || 'USDT');
   elements.alertModal.classList.add('show');
 }
 
@@ -1034,12 +1083,14 @@ function renderAlerts(alerts) {
           const sym = alt.condition === 'BELOW' ? '≤' : '≥';
           condSnippet = `${sym} ${alt.targetPrice}`;
         }
+        const qtySnippet = alt.targetQuantity ? ` • 📦${alt.targetQuantity}` : '';
+        const trigSnippet = alt.maxTriggers === 1 ? ' 🎯' : (alt.maxTriggers > 1 ? ` (${alt.triggerCount || 0}/${alt.maxTriggers})` : '');
 
         return `
-          <div class="active-alert-chip">
+          <div class="active-alert-chip ${!alt.active ? 'is-completed' : ''}">
             <span>${exIcon}</span>
             <strong style="color: ${isBuy ? '#10b981' : '#f43f5e'}">${isBuy ? 'BUY' : 'SELL'}</strong>
-            <span style="font-family: var(--font-mono); font-size: 0.72rem;">${condSnippet}</span>
+            <span style="font-family: var(--font-mono); font-size: 0.72rem;">${condSnippet}${qtySnippet}${trigSnippet}</span>
             <button type="button" class="chip-del-btn" data-id="${alt.id}" title="${t.delete}">✕</button>
           </div>
         `;
@@ -1086,15 +1137,29 @@ function renderAlerts(alerts) {
 
     const exName = alt.exchange === 'binance' ? (state.lang === 'ar' ? 'بينانس' : 'Binance') : alt.exchange === 'bybit' ? (state.lang === 'ar' ? 'باي بيت' : 'Bybit') : (state.lang === 'ar' ? 'الكل' : 'All');
     const isBuy = alt.tradeType === 'BUY';
+    const qtyText = alt.targetQuantity ? `📦 ≥ ${alt.targetQuantity} ${alt.crypto || 'USDT'}` : null;
+    let trigBadge = '';
+    if (alt.maxTriggers === 1) {
+      trigBadge = `<span class="alt-trig-tag">${t.optTrigOnce || '🎯 مرة واحدة'}</span>`;
+    } else if (alt.maxTriggers > 1) {
+      trigBadge = `<span class="alt-trig-tag">🔔 ${alt.triggerCount || 0}/${alt.maxTriggers}</span>`;
+    }
 
     return `
-      <div class="alert-card-item">
+      <div class="alert-card-item ${!alt.active ? 'alert-item-completed' : ''}">
         <div class="alert-info-col">
           <div class="alert-title-row">
             <span class="alt-tag alt-${alt.exchange}">${exName}</span>
             <span class="alt-side" style="color: ${isBuy ? '#10b981' : '#f43f5e'}">${isBuy ? (state.lang === 'ar' ? 'شراء' : 'BUY') : (state.lang === 'ar' ? 'بيع' : 'SELL')}</span>
+            ${!alt.active ? `<span class="alt-meta-chip alt-completed-chip">${t.alertCompleted || 'مكتمل'}</span>` : ''}
           </div>
           <div class="alert-price-rule">${condText}</div>
+          ${(qtyText || trigBadge) ? `
+            <div class="alert-meta-row">
+              ${qtyText ? `<span class="alt-meta-chip alt-qty-chip">${qtyText}</span>` : ''}
+              ${trigBadge}
+            </div>
+          ` : ''}
         </div>
         <button class="btn-delete-alert" data-id="${alt.id}">${t.delete}</button>
       </div>
@@ -1157,6 +1222,16 @@ async function handleCreateAlert(e) {
     payload.maxPrice = parseFloat(elements.inputMaxPrice.value);
   } else {
     payload.targetPrice = parseFloat(elements.inputTargetPrice.value);
+  }
+
+  const targetQtyVal = elements.inputTargetQty && elements.inputTargetQty.value ? parseFloat(elements.inputTargetQty.value) : null;
+  const maxTriggersVal = elements.selectMaxTriggers ? parseInt(elements.selectMaxTriggers.value, 10) : 0;
+
+  if (targetQtyVal && targetQtyVal > 0) {
+    payload.targetQuantity = targetQtyVal;
+  }
+  if (!isNaN(maxTriggersVal) && maxTriggersVal >= 0) {
+    payload.maxTriggers = maxTriggersVal;
   }
 
   const maxLimit = state.maxAlerts || 1;
