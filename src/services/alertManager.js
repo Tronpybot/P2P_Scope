@@ -115,6 +115,11 @@ function addAlert({
   const rawQty = targetQuantity != null ? parseFloat(targetQuantity) : (quantity != null ? parseFloat(quantity) : null);
   const finalQty = (!isNaN(rawQty) && rawQty > 0) ? rawQty : null;
 
+  const minThreshold = config.MIN_OFFER_CRYPTO_AMOUNT || 10;
+  if (finalQty != null && finalQty <= minThreshold) {
+    throw new Error(`Target quantity must be greater than ${minThreshold} ${crypto} (offers ≤ ${minThreshold} ${crypto} are excluded).`);
+  }
+
   const rawTrig = maxTriggers != null ? parseInt(maxTriggers, 10) : 0;
   const finalMaxTriggers = (!isNaN(rawTrig) && rawTrig > 0) ? rawTrig : 0;
 
@@ -222,11 +227,19 @@ async function checkAlerts(marketData, onTrigger) {
 
       const isBuy = alert.tradeType === 'BUY';
       const sideData = isBuy ? exMarket.buy : exMarket.sell;
-      const ads = sideData?.ads || [];
+      const rawAds = sideData?.ads || [];
+      const minOfferCrypto = config.MIN_OFFER_CRYPTO_AMOUNT || 10;
+
+      // Exclude offers with available <= 10 USDT or max limit <= 10 USDT
+      const ads = rawAds.filter(ad => {
+        if (!ad.available || ad.available <= minOfferCrypto) return false;
+        if (ad.maxLimit && ad.price && (ad.maxLimit / ad.price) <= minOfferCrypto) return false;
+        return true;
+      });
 
       let isTriggered = false;
       let reason = '';
-      let matchedPrice = isBuy ? exMarket.bestBuy : exMarket.bestSell;
+      let matchedPrice = null;
       let matchedAd = null;
 
       // 1. If user set a specific target quantity (USDT amount)
@@ -273,8 +286,12 @@ async function checkAlerts(marketData, onTrigger) {
           }
         }
       } else {
-        // 2. Standard check without quantity filter
-        if (!matchedPrice) continue;
+        // 2. Standard check without specific quantity filter (only valid offers > 10 USDT)
+        if (ads.length === 0) continue;
+
+        const sortedAds = [...ads].sort((a, b) => isBuy ? a.price - b.price : b.price - a.price);
+        matchedAd = sortedAds[0];
+        matchedPrice = matchedAd.price;
 
         if (alert.condition === 'BELOW' && matchedPrice <= alert.targetPrice) {
           isTriggered = true;
@@ -285,10 +302,6 @@ async function checkAlerts(marketData, onTrigger) {
         } else if (alert.condition === 'RANGE' && matchedPrice >= alert.minPrice && matchedPrice <= alert.maxPrice) {
           isTriggered = true;
           reason = `Price (${matchedPrice} ${alert.fiat}) entered target range [${alert.minPrice} - ${alert.maxPrice} ${alert.fiat}]`;
-        }
-
-        if (isTriggered && ads.length > 0) {
-          matchedAd = ads[0];
         }
       }
 

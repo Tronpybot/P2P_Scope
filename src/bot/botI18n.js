@@ -118,6 +118,7 @@ const translations = {
       `   • \`/alert binance BUY ${quickBuy1} 100 1\` _(كمية ≥ 100 USDT، مرة واحدة فقط 🎯)_\n` +
       `   • \`/range binance BUY 242 245 200 1\` _(نطاق مع كمية وتكرار)_\n` +
       `3️⃣ *أو عبر التطبيق المصغر:* لضبط السعر والكمية بدقة وسلاسة.\n\n` +
+      `🛡️ _ملاحظة: يتم استبعاد العروض التي تساوي أو تقل عن 10 USDT تلقائياً._\n` +
       `⚡ *السعر الحالي للشراء التقريبي:* ~${curBuy} DZD`,
     alertSuccess: (alert, condText) => {
       const qtyText = alert.targetQuantity ? `${alert.targetQuantity} ${alert.crypto}` : 'أي كمية';
@@ -316,6 +317,7 @@ const translations = {
       `   • \`/alert binance BUY ${quickBuy1} 100 1\` _(quantité ≥ 100 USDT, 1 seule fois 🎯)_\n` +
       `   • \`/range binance BUY 242 245 200 1\` _(fourchette, quantité et fréquence)_\n` +
       `3️⃣ *Via la Mini App :* Avec les champs de saisie visuels.\n\n` +
+      `🛡️ _Note : Les offres ≤ 10 USDT sont automatiquement exclues._\n` +
       `⚡ *Prix d'achat estimé actuel :* ~${curBuy} DZD`,
     alertSuccess: (alert, condText) => {
       const qtyText = alert.targetQuantity ? `${alert.targetQuantity} ${alert.crypto}` : 'Toute quantité';
@@ -514,6 +516,7 @@ const translations = {
       `   • \`/alert binance BUY ${quickBuy1} 100 1\` _(quantity ≥ 100 USDT, once only 🎯)_\n` +
       `   • \`/range binance BUY 242 245 200 1\` _(price range with quantity and triggers)_\n` +
       `3️⃣ *Via Mini App:* Use visual fields with interactive sliders.\n\n` +
+      `🛡️ _Note: Offers ≤ 10 USDT are automatically excluded._\n` +
       `⚡ *Current estimated buy price:* ~${curBuy} DZD`,
     alertSuccess: (alert, condText) => {
       const qtyText = alert.targetQuantity ? `${alert.targetQuantity} ${alert.crypto}` : 'Any quantity';

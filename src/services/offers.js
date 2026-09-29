@@ -6,6 +6,7 @@
 
 const { fetchBinanceP2P } = require('./binance');
 const { fetchBybitP2P } = require('./bybit');
+const config = require('../config');
 
 const offersCache = new Map();
 const CACHE_TTL_MS = 5000; // 5 seconds high-speed TTL cache
@@ -68,6 +69,14 @@ async function getAvailableOffers(fiat = 'DZD', crypto = 'USDT', tradeType = 'BU
 
   const results = await Promise.all(promises);
   let allOffers = results.flat();
+
+  // Exclude offers where available <= 10 USDT or max limit <= 10 USDT
+  const minThreshold = config.MIN_OFFER_CRYPTO_AMOUNT || 10;
+  allOffers = allOffers.filter(ad => {
+    if (!ad.available || ad.available <= minThreshold) return false;
+    if (ad.maxLimit && ad.price && (ad.maxLimit / ad.price) <= minThreshold) return false;
+    return true;
+  });
 
   // Apply Payment Filter if specified
   if (paymentFilter && paymentFilter !== 'all') {

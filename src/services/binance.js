@@ -2,6 +2,8 @@
  * Binance P2P API Service
  */
 
+const config = require('../config');
+
 const CACHE_TTL_MS = 6000;
 let cache = {
   buy: { timestamp: 0, data: null },
@@ -48,7 +50,7 @@ async function fetchBinanceP2P(fiat = 'DZD', asset = 'USDT', tradeType = 'BUY', 
     fiat,
     merchantCheck: false,
     page: 1,
-    rows,
+    rows: Math.max(rows, 20),
     tradeType // 'BUY' or 'SELL'
   };
 
@@ -101,11 +103,19 @@ async function fetchBinanceP2P(fiat = 'DZD', asset = 'USDT', tradeType = 'BUY', 
       };
     });
 
+    // Exclude offers that equals or is below 10 USDT
+    const minThreshold = config.MIN_OFFER_CRYPTO_AMOUNT || 10;
+    const validItems = items.filter(ad => {
+      if (!ad.available || ad.available <= minThreshold) return false;
+      if (ad.maxLimit && ad.price && (ad.maxLimit / ad.price) <= minThreshold) return false;
+      return true;
+    });
+
     // Best price:
     // In P2P:
     // BUY tradeType: User buys USDT from advertiser. Best price is the lowest price.
     // SELL tradeType: User sells USDT to advertiser. Best price is the highest price.
-    const prices = items.map(i => i.price).filter(p => !isNaN(p));
+    const prices = validItems.map(i => i.price).filter(p => !isNaN(p));
     let bestPrice = null;
     let avgTop3 = null;
 
@@ -123,8 +133,8 @@ async function fetchBinanceP2P(fiat = 'DZD', asset = 'USDT', tradeType = 'BUY', 
       tradeType,
       bestPrice,
       avgTop3: avgTop3 ? parseFloat(avgTop3.toFixed(2)) : null,
-      adsCount: items.length,
-      ads: items,
+      adsCount: validItems.length,
+      ads: validItems,
       updatedAt: new Date().toISOString()
     };
 

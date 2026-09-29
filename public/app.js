@@ -77,8 +77,9 @@ const i18n = {
     addNewAlertQuick: '➕ ضبط تنبيه جديد',
     close: 'إغلاق',
     targetQtyLabel: 'الكمية المطلوبة',
-    targetQtyPlaceholder: 'اختياري: مثال 100',
-    targetQtyHint: 'اتركه فارغاً لأي كمية',
+    targetQtyPlaceholder: '> 10 (مثال: 100)',
+    targetQtyHint: 'أكبر من 10 USDT (تُستبعد العروض ≤ 10 تلقائياً)',
+    errMinQty: '⚠️ الكمية يجب أن تكون أكبر من 10 USDT (تُستبعد العروض ≤ 10 تلقائياً)',
     maxTriggersLabel: 'تكرار الإشعار',
     optTrigRepeat: 'تكرار دائم ♾️',
     optTrigOnce: 'مرة واحدة فقط 🎯',
@@ -160,8 +161,9 @@ const i18n = {
     addNewAlertQuick: '➕ Set New Alert',
     close: 'Close',
     targetQtyLabel: 'Target Quantity',
-    targetQtyPlaceholder: 'Optional: e.g. 100',
-    targetQtyHint: 'Leave empty for any quantity',
+    targetQtyPlaceholder: '> 10 (e.g. 100)',
+    targetQtyHint: '> 10 USDT (offers ≤ 10 excluded automatically)',
+    errMinQty: '⚠️ Target quantity must be greater than 10 USDT (offers ≤ 10 USDT are excluded)',
     maxTriggersLabel: 'Trigger Frequency',
     optTrigRepeat: 'Continuous ♾️',
     optTrigOnce: 'Once only 🎯',
@@ -243,8 +245,9 @@ const i18n = {
     addNewAlertQuick: '➕ Nouvelle alerte',
     close: 'Fermer',
     targetQtyLabel: 'Quantité souhaitée',
-    targetQtyPlaceholder: 'Optionnel: ex. 100',
-    targetQtyHint: 'Laissez vide pour toute quantité',
+    targetQtyPlaceholder: '> 10 (ex. 100)',
+    targetQtyHint: '> 10 USDT (offres ≤ 10 exclues automatiquement)',
+    errMinQty: '⚠️ La quantité doit être supérieure à 10 USDT (les offres ≤ 10 USDT sont exclues)',
     maxTriggersLabel: 'Fréquence d\'alerte',
     optTrigRepeat: 'En continu ♾️',
     optTrigOnce: 'Une seule fois 🎯',
@@ -1227,7 +1230,14 @@ async function handleCreateAlert(e) {
   const targetQtyVal = elements.inputTargetQty && elements.inputTargetQty.value ? parseFloat(elements.inputTargetQty.value) : null;
   const maxTriggersVal = elements.selectMaxTriggers ? parseInt(elements.selectMaxTriggers.value, 10) : 0;
 
-  if (targetQtyVal && targetQtyVal > 0) {
+  if (targetQtyVal != null && !isNaN(targetQtyVal)) {
+    if (targetQtyVal <= 10) {
+      showToast(t.errMinQty || '⚠️ الكمية يجب أن تكون أكبر من 10 USDT');
+      if (window.Telegram?.WebApp?.HapticFeedback) {
+        window.Telegram.WebApp.HapticFeedback.notificationOccurred('warning');
+      }
+      return;
+    }
     payload.targetQuantity = targetQtyVal;
   }
   if (!isNaN(maxTriggersVal) && maxTriggersVal >= 0) {

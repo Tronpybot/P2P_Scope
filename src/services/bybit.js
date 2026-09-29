@@ -2,6 +2,8 @@
  * Bybit P2P API Service
  */
 
+const config = require('../config');
+
 const CACHE_TTL_MS = 6000;
 let cache = {
   buy: { timestamp: 0, data: null },
@@ -49,7 +51,7 @@ async function fetchBybitP2P(fiat = 'DZD', asset = 'USDT', tradeType = 'BUY', si
     currencyId: fiat,
     payment: [],
     side,
-    size: String(size),
+    size: String(Math.max(parseInt(size, 10) || 10, 20)),
     page: '1'
   };
 
@@ -101,7 +103,15 @@ async function fetchBybitP2P(fiat = 'DZD', asset = 'USDT', tradeType = 'BUY', si
       };
     });
 
-    const prices = items.map(i => i.price).filter(p => !isNaN(p));
+    // Exclude offers that equals or is below 10 USDT
+    const minThreshold = config.MIN_OFFER_CRYPTO_AMOUNT || 10;
+    const validItems = items.filter(ad => {
+      if (!ad.available || ad.available <= minThreshold) return false;
+      if (ad.maxLimit && ad.price && (ad.maxLimit / ad.price) <= minThreshold) return false;
+      return true;
+    });
+
+    const prices = validItems.map(i => i.price).filter(p => !isNaN(p));
     let bestPrice = null;
     let avgTop3 = null;
 
@@ -119,8 +129,8 @@ async function fetchBybitP2P(fiat = 'DZD', asset = 'USDT', tradeType = 'BUY', si
       tradeType,
       bestPrice,
       avgTop3: avgTop3 ? parseFloat(avgTop3.toFixed(2)) : null,
-      adsCount: items.length,
-      ads: items,
+      adsCount: validItems.length,
+      ads: validItems,
       updatedAt: new Date().toISOString()
     };
 

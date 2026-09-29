@@ -11,5 +11,6 @@ module.exports = {
   BASE_ALERTS_PER_USER: parseInt(process.env.BASE_ALERTS_PER_USER, 10) || 1,
   MAX_ALERTS_PER_USER: parseInt(process.env.MAX_ALERTS_PER_USER, 10) || 5,
   BOT_USERNAME: process.env.BOT_USERNAME || 'P2P_Scope_bot',
+  MIN_OFFER_CRYPTO_AMOUNT: parseFloat(process.env.MIN_OFFER_CRYPTO_AMOUNT) || 10, // Exclude offers <= 10 USDT
   DATA_DIR: process.env.DATA_DIR || (process.env.VERCEL ? '/tmp' : './data')
 };
