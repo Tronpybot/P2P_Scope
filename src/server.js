@@ -12,6 +12,7 @@ const { getBybitMarket } = require('./services/bybit');
 const { getRedotpayMarket } = require('./services/redotpay');
 const { getAvailableOffers } = require('./services/offers');
 const alertManager = require('./services/alertManager');
+const referralManager = require('./services/referralManager');
 const { initBot, dispatchAlertNotification } = require('./bot/telegramBot');
 
 const app = express();
@@ -175,7 +176,25 @@ app.patch('/api/alerts/:id/toggle', (req, res) => {
   }
 });
 
-// 6. Get Server Config
+// 6. Get Referral Info & Stats
+app.get('/api/referral', (req, res) => {
+  const chatId = req.query.chatId;
+  if (!chatId) {
+    return res.status(400).json({ success: false, error: 'chatId is required' });
+  }
+  const info = referralManager.getReferralInfo(chatId);
+  const userAlerts = alertManager.getAlerts(chatId);
+  const activeAlerts = userAlerts.filter(a => a.active).length;
+  res.json({
+    success: true,
+    data: {
+      ...info,
+      activeAlerts
+    }
+  });
+});
+
+// 7. Get Server Config
 app.get('/api/config', (req, res) => {
   res.json({
     success: true,

@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const config = require('../config');
+const referralManager = require('./referralManager');
 
 const DATA_DIR = path.resolve(config.DATA_DIR);
 const ALERTS_FILE = path.join(DATA_DIR, 'alerts.json');
@@ -68,12 +69,16 @@ function addAlert({
     throw new Error('chatId is required to set an alert');
   }
 
-  // Enforce max active alerts limit per user
-  const maxLimit = config.MAX_ALERTS_PER_USER || 3;
+  // Enforce dynamic active alerts limit per user (1 base + 1 per referral)
+  const maxLimit = referralManager.getUserMaxAlerts(chatId);
   const userActiveAlerts = alerts.filter(a => String(a.chatId) === String(chatId) && a.active);
   if (userActiveAlerts.length >= maxLimit) {
-    const err = new Error(`لقد بلغت الحد الأقصى (${maxLimit} تنبيهات نشطة). يرجى حذف تنبيه قديم أولاً.`);
+    const errorMsg = maxLimit === 1
+      ? `لقد بلغت الحد الأقصى (تنبيه نشط واحد). شارك رابط الدعوة مع صديق لفتح تنبيه إضافي مجاناً! 🎁`
+      : `لقد بلغت الحد الأقصى الحالي (${maxLimit} تنبيهات نشطة). شارك رابط الدعوة مع أصدقائك لفتح المزيد أو احذف تنبيهاً قديماً! 🎁`;
+    const err = new Error(errorMsg);
     err.code = 'LIMIT_EXCEEDED';
+    err.currentLimit = maxLimit;
     throw err;
   }
 

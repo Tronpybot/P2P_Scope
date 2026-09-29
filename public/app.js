@@ -237,6 +237,8 @@ const state = {
   userName: 'Trader',
   offersData: null,
   alerts: [],
+  maxAlerts: 1,
+  referralInfo: null,
   pollTimer: null
 };
 
@@ -295,6 +297,7 @@ const elements = {
   lblNoAlertsSub: document.getElementById('lbl-no-alerts-sub'),
 
   // Top My Alerts Button & Ribbon
+  openInviteModalBtn: document.getElementById('open-invite-modal-btn'),
   openMyAlertsBtn: document.getElementById('open-my-alerts-btn'),
   lblMyAlertsTop: document.getElementById('lbl-my-alerts-top'),
   topAlertsCount: document.getElementById('top-alerts-count'),
@@ -343,6 +346,16 @@ const elements = {
   lblChatIdHelp: document.getElementById('lbl-chat-id-help'),
   saveAlertBtn: document.getElementById('save-alert-btn'),
   modalFiatLabels: document.querySelectorAll('.modal-fiat-label'),
+
+  // Invite / Referral Modal
+  inviteModal: document.getElementById('invite-modal'),
+  closeInviteModalBtn: document.getElementById('close-invite-modal-btn'),
+  closeInviteBtnFooter: document.getElementById('close-invite-btn-footer'),
+  statReferralsCount: document.getElementById('stat-referrals-count'),
+  statAllowedAlerts: document.getElementById('stat-allowed-alerts'),
+  referralLinkInput: document.getElementById('referral-link-input'),
+  btnCopyRefLink: document.getElementById('btn-copy-ref-link'),
+  btnShareTelegram: document.getElementById('btn-share-telegram'),
 
   // Toast & Footer
   toast: document.getElementById('toast'),
@@ -642,6 +655,28 @@ function setupEventListeners() {
       openModal();
     });
   }
+
+  // Invite Modal Listeners
+  if (elements.openInviteModalBtn) {
+    elements.openInviteModalBtn.addEventListener('click', openInviteModal);
+  }
+  if (elements.closeInviteModalBtn) {
+    elements.closeInviteModalBtn.addEventListener('click', closeInviteModal);
+  }
+  if (elements.closeInviteBtnFooter) {
+    elements.closeInviteBtnFooter.addEventListener('click', closeInviteModal);
+  }
+  if (elements.inviteModal) {
+    elements.inviteModal.addEventListener('click', (e) => {
+      if (e.target === elements.inviteModal) closeInviteModal();
+    });
+  }
+  if (elements.btnCopyRefLink) {
+    elements.btnCopyRefLink.addEventListener('click', handleCopyRefLink);
+  }
+  if (elements.btnShareTelegram) {
+    elements.btnShareTelegram.addEventListener('click', handleShareTelegram);
+  }
 }
 
 function triggerHaptic(type = 'light') {
@@ -668,6 +703,46 @@ function closeMyAlertsModal() {
   if (elements.myAlertsModal) elements.myAlertsModal.classList.remove('show');
 }
 
+function openInviteModal() {
+  triggerHaptic('light');
+  loadReferralInfo();
+  if (elements.inviteModal) elements.inviteModal.classList.add('show');
+}
+
+function closeInviteModal() {
+  if (elements.inviteModal) elements.inviteModal.classList.remove('show');
+}
+
+function handleCopyRefLink() {
+  triggerHaptic('medium');
+  if (elements.referralLinkInput) {
+    elements.referralLinkInput.select();
+    navigator.clipboard.writeText(elements.referralLinkInput.value).then(() => {
+      showToast(state.lang === 'ar' ? '📋 تم نسخ رابط الدعوة بنجاح!' : '📋 Referral link copied!');
+      if (window.Telegram?.WebApp?.HapticFeedback) {
+        window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
+      }
+    }).catch(() => {
+      showToast(elements.referralLinkInput.value);
+    });
+  }
+}
+
+function handleShareTelegram() {
+  triggerHaptic('heavy');
+  const link = elements.referralLinkInput ? elements.referralLinkInput.value : '';
+  const text = encodeURIComponent(state.lang === 'ar' 
+    ? 'تطبيق وبوت P2P Scope لمراقبة أسعار USDT في الجزائر مع تنبيهات فورية مجاناً! 🇩🇿⚡'
+    : 'P2P Scope - Live Binance & Bybit Algerian Dinar P2P rates & instant price alerts! 🚀');
+  const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${text}`;
+
+  if (window.Telegram?.WebApp?.openTelegramLink) {
+    window.Telegram.WebApp.openTelegramLink(shareUrl);
+  } else {
+    window.open(shareUrl, '_blank');
+  }
+}
+
 function showToast(msg) {
   elements.toast.textContent = msg;
   elements.toast.classList.add('show');
@@ -688,7 +763,8 @@ async function loadData(manual = false) {
     await Promise.all([
       loadOffers(),
       loadMarketStats(),
-      loadAlerts()
+      loadAlerts(),
+      loadReferralInfo()
     ]);
 
     elements.lastUpdatedText.textContent = `${t.updatedAt} ${new Date().toLocaleTimeString()}`;
@@ -918,12 +994,13 @@ async function loadAlerts() {
 function renderAlerts(alerts) {
   const t = i18n[state.lang] || i18n.ar;
   const count = alerts ? alerts.length : 0;
+  const max = state.maxAlerts || 1;
 
   // 1. Update count badges
-  if (elements.topAlertsCount) elements.topAlertsCount.textContent = `${count}/3`;
-  if (elements.ribbonAlertsCount) elements.ribbonAlertsCount.textContent = `${count}/3`;
+  if (elements.topAlertsCount) elements.topAlertsCount.textContent = `${count}/${max}`;
+  if (elements.ribbonAlertsCount) elements.ribbonAlertsCount.textContent = `${count}/${max}`;
   if (elements.alertsCountBadge) {
-    elements.alertsCountBadge.textContent = `${count}/3 ${state.lang === 'ar' ? 'تنبيهات نشطة' : 'Active Alerts'}`;
+    elements.alertsCountBadge.textContent = `${count}/${max} ${state.lang === 'ar' ? 'تنبيهات نشطة' : 'Active Alerts'}`;
   }
 
   // 2. Render Top Active Alerts Ribbon (Chips) at the top of the Mini App
@@ -1065,11 +1142,17 @@ async function handleCreateAlert(e) {
     payload.targetPrice = parseFloat(elements.inputTargetPrice.value);
   }
 
-  if (state.alerts && state.alerts.filter(a => a.active).length >= 3) {
-    showToast(state.lang === 'ar' ? '⚠️ لقد بلغت الحد الأقصى (3 تنبيهات). يرجى حذف تنبيه قديم أولاً.' : '⚠️ You have reached the limit of 3 alerts. Please delete an older alert first.');
+  const maxLimit = state.maxAlerts || 1;
+  if (state.alerts && state.alerts.filter(a => a.active).length >= maxLimit) {
+    const msg = maxLimit === 1
+      ? (state.lang === 'ar' ? '⚠️ لديك تنبيه واحد متاح. ادعُ صديقاً لفتح خانات إضافية! 🎁' : '⚠️ Limit of 1 alert reached. Invite a friend to unlock more! 🎁')
+      : (state.lang === 'ar' ? `⚠️ بلغت الحد الأقصى (${maxLimit} تنبيهات). ادعُ صديقاً لفتح المزيد! 🎁` : `⚠️ Limit of ${maxLimit} alerts reached. Invite a friend to unlock more! 🎁`);
+    showToast(msg);
     if (window.Telegram?.WebApp?.HapticFeedback) {
       window.Telegram.WebApp.HapticFeedback.notificationOccurred('warning');
     }
+    closeModal();
+    openInviteModal();
     return;
   }
 
@@ -1093,9 +1176,40 @@ async function handleCreateAlert(e) {
       if (window.Telegram?.WebApp?.HapticFeedback) {
         window.Telegram.WebApp.HapticFeedback.notificationOccurred('error');
       }
+      closeModal();
+      openInviteModal();
     }
   } catch (err) {
     showToast(`Failed to save alert: ${err.message}`);
+  }
+}
+
+/**
+ * Load Referral Info & Stats
+ */
+async function loadReferralInfo() {
+  if (!state.chatId) return;
+  try {
+    const res = await fetch(`/api/referral?chatId=${state.chatId}`);
+    const json = await res.json();
+    if (json.success && json.data) {
+      state.referralInfo = json.data;
+      state.maxAlerts = json.data.maxAlerts || 1;
+
+      if (elements.statReferralsCount) elements.statReferralsCount.textContent = json.data.referralsCount || 0;
+      if (elements.statAllowedAlerts) elements.statAllowedAlerts.textContent = `${json.data.maxAlerts} / ${json.data.maxAllowed}`;
+      if (elements.referralLinkInput) elements.referralLinkInput.value = json.data.referralLink;
+
+      // Update badge dynamically
+      const count = state.alerts ? state.alerts.length : 0;
+      if (elements.topAlertsCount) elements.topAlertsCount.textContent = `${count}/${state.maxAlerts}`;
+      if (elements.ribbonAlertsCount) elements.ribbonAlertsCount.textContent = `${count}/${state.maxAlerts}`;
+      if (elements.alertsCountBadge) {
+        elements.alertsCountBadge.textContent = `${count}/${state.maxAlerts} ${state.lang === 'ar' ? 'تنبيهات نشطة' : 'Active Alerts'}`;
+      }
+    }
+  } catch (err) {
+    console.error('Failed to load referral info:', err);
   }
 }
 

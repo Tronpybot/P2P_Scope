@@ -10,6 +10,7 @@ const { getBybitMarket } = require('../services/bybit');
 const { getRedotpayMarket } = require('../services/redotpay');
 const { getAvailableOffers } = require('../services/offers');
 const alertManager = require('../services/alertManager');
+const referralManager = require('../services/referralManager');
 
 let bot = null;
 
@@ -25,15 +26,15 @@ function getMainReplyKeyboard(webappUrl) {
   const keyboard = [
     [
       { text: '📋 تنبيهاتي (My Alerts) 🔔' },
-      { text: '🔥 عروض الشراء (Buy)' }
+      { text: '🎁 دعوة صديق (+1 تنبيه) 🚀' }
     ],
     [
-      { text: '💰 عروض البيع (Sell)' },
-      { text: '⚡ أسعار الصرف (Rates)' }
+      { text: '🔥 عروض الشراء (Buy)' },
+      { text: '💰 عروض البيع (Sell)' }
     ],
     [
-      { text: '🔔 ضبط تنبيه جديد' },
-      { text: '📈 تحليل الفروقات (Spread)' }
+      { text: '⚡ أسعار الصرف (Rates)' },
+      { text: '🔔 ضبط تنبيه جديد' }
     ]
   ];
 
@@ -110,11 +111,44 @@ function registerHandlers() {
     }
   };
 
-  // 1. /start command
-  bot.onText(/\/start/, async (msg) => {
+  // 1. /start command (with referral support: /start ref_<chatId>)
+  bot.onText(/\/start(?:\s+(.+))?/i, async (msg, match) => {
     const chatId = msg.chat.id;
     const name = sanitizeName(msg.from.first_name || 'صديقي');
+    const startParam = match && match[1] ? match[1].trim() : '';
     const webappUrl = getWebappUrl();
+
+    // Register user profile
+    referralManager.getOrCreateUser(chatId, {
+      firstName: msg.from.first_name,
+      username: msg.from.username
+    });
+
+    // Check if user joined via a referral link
+    if (startParam && startParam.startsWith('ref_')) {
+      const referrerChatId = startParam.replace('ref_', '').trim();
+      const refResult = referralManager.processReferral(chatId, referrerChatId, {
+        firstName: msg.from.first_name,
+        username: msg.from.username
+      });
+
+      if (refResult.isNewReferral) {
+        safeSendMessage(referrerChatId, 
+          `🎉 *مبروك! انضم صديق جديد عبر رابط الدعوة الخاص بك!* 🎁\n\n` +
+          `👤 *الصديق:* ${name}\n` +
+          `🔓 *تمت ترقية حسابك بنجاح!* أصبح بإمكانك تفعيل حتى *${refResult.newLimit} تنبيهات نشطة* بالتوازي.\n` +
+          `📊 إجمالي أصدقائك المدعوين: *${refResult.totalReferrals}*.\n\n` +
+          `⚡ شكراً لمشاركتك P2P Scope!`, {
+          parse_mode: 'Markdown',
+          reply_markup: {
+            inline_keyboard: [
+              [{ text: '🔔 ضبط تنبيه جديد الآن', callback_data: 'cmd_quick_alerts' }],
+              [{ text: '🎁 دعوة المزيد من الأصدقاء', callback_data: 'cmd_invite' }]
+            ]
+          }
+        }).catch(() => {});
+      }
+    }
 
     // Set Telegram native Chat Menu Button to open Mini App
     if (webappUrl) {
@@ -138,12 +172,12 @@ function registerHandlers() {
 
     inlineKeyboard.push([
       { text: '📋 تنبيهاتي النشطة (My Alerts) 🔔', callback_data: 'cmd_myalerts' },
-      { text: '🔔 ضبط تنبيه جديد', callback_data: 'cmd_quick_alerts' }
+      { text: '🎁 دعوة صديق (+1 تنبيه) 🚀', callback_data: 'cmd_invite' }
     ]);
 
     inlineKeyboard.push([
-      { text: '🔥 أرخص عروض الشراء (Buy)', callback_data: 'cmd_offers_buy' },
-      { text: '💰 أفضل عروض البيع (Sell)', callback_data: 'cmd_offers_sell' }
+      { text: '🔔 ضبط تنبيه جديد', callback_data: 'cmd_quick_alerts' },
+      { text: '⚡ أسعار الصرف الحية', callback_data: 'cmd_prices' }
     ]);
 
     inlineKeyboard.push([
@@ -362,9 +396,18 @@ function registerHandlers() {
       return await sendUserAlerts(chatId);
     }
 
+    if (/دعوة صديق|دعوة|احالة|إحالة|invite|referral|share|رابط الدعوة/i.test(text)) {
+      return await sendInviteMessage(chatId);
+    }
+
     if (/مساعدة|تعليمات|help/i.test(text)) {
       return await sendHelpMessage(chatId);
     }
+  });
+
+  // Handle /invite or /referral commands
+  bot.onText(/\/(?:invite|referral|share)/i, (msg) => {
+    sendInviteMessage(msg.chat.id);
   });
 
   // 11. Handle inline keyboard callback queries
@@ -379,6 +422,8 @@ function registerHandlers() {
         await sendCheapestOffers(chatId, 'BUY');
       } else if (data === 'cmd_offers_sell') {
         await sendCheapestOffers(chatId, 'SELL');
+      } else if (data === 'cmd_invite') {
+        await sendInviteMessage(chatId);
       } else if (data === 'cmd_prices') {
         await sendPriceSummary(chatId);
       } else if (data === 'cmd_spread') {
@@ -805,19 +850,25 @@ async function sendUserAlerts(chatId) {
 
   bot.sendChatAction(chatId, 'typing').catch(() => {});
 
-  const alerts = alertManager.getAlerts(chatId);
+  const maxAlerts = referralManager.getUserMaxAlerts(chatId);
+  const info = referralManager.getReferralInfo(chatId);
+
   if (alerts.length === 0) {
-    return bot.sendMessage(chatId, `📭 *ليس لديك أي تنبيهات نشطة حالياً.*\n\nيمكنك إنشاء تنبيه جديد بسهولة الآن:`, {
+    return bot.sendMessage(chatId, 
+      `📭 *ليس لديك أي تنبيهات نشطة حالياً.*\n` +
+      `📊 سعة التنبيهات المتاحة لك: *${maxAlerts} / ${info.maxAllowed}*\n\n` +
+      `يمكنك ضبط أول تنبيه لك الآن، أو دعوة أصدقاء لفتح خانات تنبيه إضافية:`, {
       parse_mode: 'Markdown',
       reply_markup: {
         inline_keyboard: [
-          [{ text: '➕ ضبط تنبيه جديد بضغطة واحدة', callback_data: 'cmd_quick_alerts' }]
+          [{ text: '➕ ضبط تنبيه جديد بضغطة واحدة', callback_data: 'cmd_quick_alerts' }],
+          [{ text: '🎁 دعوة صديق (+1 تنبيه إضافي) 🚀', callback_data: 'cmd_invite' }]
         ]
       }
     });
   }
 
-  let text = `📋 *قائمة تنبيهاتك النشطة (${alerts.length}):*\n\n`;
+  let text = `📋 *قائمة تنبيهاتك النشطة (${alerts.length} / ${maxAlerts}):*\n\n`;
   const keyboard = [];
 
   alerts.forEach((alt, idx) => {
@@ -841,12 +892,48 @@ async function sendUserAlerts(chatId) {
 
   keyboard.push([
     { text: '➕ إضافة تنبيه جديد', callback_data: 'cmd_quick_alerts' },
-    { text: '⚡ فحص الأسعار الحالية', callback_data: 'cmd_prices' }
+    { text: '🎁 دعوة صديق (+1 تنبيه إضافي) 🚀', callback_data: 'cmd_invite' }
   ]);
 
   bot.sendMessage(chatId, text, {
     parse_mode: 'Markdown',
     reply_markup: { inline_keyboard: keyboard }
+  });
+}
+
+/**
+ * Send Referral & Invite Friends Message
+ */
+async function sendInviteMessage(chatId) {
+  if (!bot) return;
+
+  const info = referralManager.getReferralInfo(chatId);
+  const shareText = encodeURIComponent('بوت وتطبيق P2P Scope لمراقبة أسعار USDT في الجزائر مع تنبيهات فورية مجاناً! 🇩🇿⚡');
+  const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(info.referralLink)}&text=${shareText}`;
+
+  const text = `🎁 *نظام دعوة الأصدقاء وفتح خانات التنبيه:* 🚀\n\n` +
+    `• الحد الافتراضي المجاني: *${info.baseAlerts} تنبيه نشط*.\n` +
+    `• لكل صديق ينضم عبر رابطك: *+1 تنبيه إضافي مجاناً!* 🔓\n\n` +
+    `📊 *إحصائياتك الحالية:*\n` +
+    `• الأصدقاء المدعوون: *${info.referralsCount}* صديق\n` +
+    `• سعة التنبيهات المتاحة لك: *${info.maxAlerts} / ${info.maxAllowed} تنبيهات*\n\n` +
+    `🔗 *رابط الدعوة الخاص بك:*\n` +
+    `\`${info.referralLink}\`\n\n` +
+    `_اضغط على الزر بالأسفل لمشاركة الرابط مع أصدقائك أو في المجموعات لفتح خانات تنبيه جديدة فوراً!_`;
+
+  const inlineKeyboard = [
+    [
+      { text: '📲 مشاركة الرابط مع صديق عبر تليجرام 🚀', url: shareUrl }
+    ],
+    [
+      { text: '📋 تنبيهاتي النشطة', callback_data: 'cmd_myalerts' },
+      { text: '⚡ فحص الأسعار الآن', callback_data: 'cmd_prices' }
+    ]
+  ];
+
+  safeSendMessage(chatId, text, {
+    parse_mode: 'Markdown',
+    reply_markup: { inline_keyboard: inlineKeyboard }
   });
 }
 
