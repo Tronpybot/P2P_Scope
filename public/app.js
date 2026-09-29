@@ -474,6 +474,15 @@ function initTelegramWebApp() {
       state.chatId = String(user.id);
       state.userName = user.username ? user.username.replace('@', '') : (user.first_name || 'Mr_Marlin');
       updateUserDisplay();
+
+      // Sync language from backend if available
+      fetch(`/api/user/language?chatId=${state.chatId}`)
+        .then(r => r.json())
+        .then(d => {
+          if (d.success && d.data && d.data.lang && d.data.lang !== state.lang) {
+            applyLanguage(d.data.lang);
+          }
+        }).catch(() => {});
     } else {
       setupFallbackUser();
     }
@@ -504,7 +513,15 @@ function setupEventListeners() {
   // Language Switcher
   elements.langSelect.addEventListener('change', (e) => {
     triggerHaptic();
-    applyLanguage(e.target.value);
+    const newLang = e.target.value;
+    applyLanguage(newLang);
+    if (state.chatId) {
+      fetch('/api/user/language', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chatId: state.chatId, lang: newLang })
+      }).catch(() => {});
+    }
   });
 
   // Currency Dropdown

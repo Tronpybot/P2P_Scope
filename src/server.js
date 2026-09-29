@@ -194,6 +194,21 @@ app.get('/api/referral', (req, res) => {
   });
 });
 
+// 6b. Get / Set User Language
+app.get('/api/user/language', (req, res) => {
+  const chatId = req.query.chatId;
+  if (!chatId) return res.status(400).json({ success: false, error: 'chatId is required' });
+  const lang = referralManager.getUserLanguage(chatId);
+  res.json({ success: true, data: { lang } });
+});
+
+app.post('/api/user/language', (req, res) => {
+  const { chatId, lang } = req.body;
+  if (!chatId || !lang) return res.status(400).json({ success: false, error: 'chatId and lang are required' });
+  const ok = referralManager.setUserLanguage(chatId, lang);
+  res.json({ success: ok, data: { lang } });
+});
+
 // 7. Get Server Config
 app.get('/api/config', (req, res) => {
   res.json({

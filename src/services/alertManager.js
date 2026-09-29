@@ -73,9 +73,21 @@ function addAlert({
   const maxLimit = referralManager.getUserMaxAlerts(chatId);
   const userActiveAlerts = alerts.filter(a => String(a.chatId) === String(chatId) && a.active);
   if (userActiveAlerts.length >= maxLimit) {
-    const errorMsg = maxLimit === 1
-      ? `لقد بلغت الحد الأقصى (تنبيه نشط واحد). شارك رابط الدعوة مع صديق لفتح تنبيه إضافي مجاناً! 🎁`
-      : `لقد بلغت الحد الأقصى الحالي (${maxLimit} تنبيهات نشطة). شارك رابط الدعوة مع أصدقائك لفتح المزيد أو احذف تنبيهاً قديماً! 🎁`;
+    const lang = referralManager.getUserLanguage ? referralManager.getUserLanguage(chatId) : 'ar';
+    let errorMsg = '';
+    if (lang === 'fr') {
+      errorMsg = maxLimit === 1
+        ? `Vous avez atteint la limite (1 alerte active). Partagez votre lien de parrainage avec un ami pour débloquer une alerte supplémentaire gratuite ! 🎁`
+        : `Vous avez atteint votre limite actuelle (${maxLimit} alertes actives). Parrainez des amis pour en débloquer davantage ou supprimez une ancienne alerte ! 🎁`;
+    } else if (lang === 'en') {
+      errorMsg = maxLimit === 1
+        ? `You have reached the maximum limit (1 active alert). Share your referral link with a friend to unlock an extra alert for free! 🎁`
+        : `You have reached your current limit (${maxLimit} active alerts). Invite friends to unlock more or delete an old alert! 🎁`;
+    } else {
+      errorMsg = maxLimit === 1
+        ? `لقد بلغت الحد الأقصى (تنبيه نشط واحد). شارك رابط الدعوة مع صديق لفتح تنبيه إضافي مجاناً! 🎁`
+        : `لقد بلغت الحد الأقصى الحالي (${maxLimit} تنبيهات نشطة). شارك رابط الدعوة مع أصدقائك لفتح المزيد أو احذف تنبيهاً قديماً! 🎁`;
+    }
     const err = new Error(errorMsg);
     err.code = 'LIMIT_EXCEEDED';
     err.currentLimit = maxLimit;

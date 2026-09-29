@@ -57,21 +57,63 @@ loadUsers();
 function getOrCreateUser(chatId, profile = {}) {
   const idStr = String(chatId);
   if (!users[idStr]) {
+    let initialLang = 'ar';
+    if (profile.language && ['ar', 'fr', 'en'].includes(profile.language)) {
+      initialLang = profile.language;
+    } else if (profile.language_code) {
+      if (profile.language_code.startsWith('fr')) initialLang = 'fr';
+      else if (profile.language_code.startsWith('en')) initialLang = 'en';
+    }
+
     users[idStr] = {
       chatId: idStr,
       firstName: profile.firstName || '',
       username: profile.username || '',
+      language: initialLang,
       referredBy: null,
       referrals: [], // list of user chatIds referred by this user
       createdAt: new Date().toISOString()
     };
     saveUsers();
-  } else if (profile.firstName && !users[idStr].firstName) {
-    users[idStr].firstName = profile.firstName;
-    users[idStr].username = profile.username || users[idStr].username;
-    saveUsers();
+  } else {
+    let changed = false;
+    if (profile.firstName && !users[idStr].firstName) {
+      users[idStr].firstName = profile.firstName;
+      changed = true;
+    }
+    if (profile.username && !users[idStr].username) {
+      users[idStr].username = profile.username;
+      changed = true;
+    }
+    if (!users[idStr].language) {
+      users[idStr].language = 'ar';
+      changed = true;
+    }
+    if (changed) saveUsers();
   }
   return users[idStr];
+}
+
+/**
+ * Get user language ('ar', 'fr', 'en')
+ */
+function getUserLanguage(chatId) {
+  const user = users[String(chatId)];
+  if (user && user.language && ['ar', 'fr', 'en'].includes(user.language)) {
+    return user.language;
+  }
+  return 'ar';
+}
+
+/**
+ * Set user language
+ */
+function setUserLanguage(chatId, lang) {
+  if (!['ar', 'fr', 'en'].includes(lang)) return false;
+  const user = getOrCreateUser(chatId);
+  user.language = lang;
+  saveUsers();
+  return true;
 }
 
 /**
@@ -151,7 +193,8 @@ function getReferralInfo(chatId) {
     referralsCount,
     maxAlerts,
     baseAlerts: config.BASE_ALERTS_PER_USER || 1,
-    maxAllowed: config.MAX_ALERTS_PER_USER || 5
+    maxAllowed: config.MAX_ALERTS_PER_USER || 5,
+    language: getUserLanguage(chatId)
   };
 }
 
@@ -159,5 +202,7 @@ module.exports = {
   getOrCreateUser,
   getUserMaxAlerts,
   processReferral,
-  getReferralInfo
+  getReferralInfo,
+  getUserLanguage,
+  setUserLanguage
 };
