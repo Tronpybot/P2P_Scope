@@ -59,64 +59,76 @@ async function fetchBinanceP2P(fiat = 'DZD', asset = 'USDT', tradeType = 'BUY', 
 
   const fetchPromise = (async () => {
     const url = 'https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search';
-    const scoutDepth = config.SCOUT_PAGE_SIZE || 30;
-    const payload = {
-      asset,
-      fiat,
-      merchantCheck: false,
-      page: 1,
-      rows: Math.max(rows, scoutDepth),
-      tradeType // 'BUY' or 'SELL'
-    };
+    const scoutDepth = config.SCOUT_PAGE_SIZE || 20;
+    const totalDesiredRows = Math.max(rows, scoutDepth);
 
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(9000)
-    });
+    // Binance strictly enforces rows <= 20 per request.
+    // If totalDesiredRows > 20, fetch up to 2 pages in parallel (e.g. 20 + 10 = 30 ads).
+    const pagesToFetch = totalDesiredRows > 20 ? [1, 2] : [1];
 
-    if (!res.ok) {
-      throw new Error(`Binance API error: HTTP ${res.status}`);
-    }
+    try {
+      const pageRequests = pagesToFetch.map(page => {
+        const pageRows = page === 1 ? Math.min(totalDesiredRows, 20) : Math.min(totalDesiredRows - 20, 20);
+        const payload = {
+          asset,
+          fiat,
+          merchantCheck: false,
+          page,
+          rows: pageRows,
+          tradeType // 'BUY' or 'SELL'
+        };
 
-    const json = await res.json();
-    if (!json.success && json.code !== '000000') {
-      throw new Error(json.message || 'Binance API returned unsuccessful response');
-    }
+        return fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(9000)
+        }).then(async res => {
+          if (!res.ok) throw new Error(`Binance API error: HTTP ${res.status}`);
+          const json = await res.json();
+          if (!json.success && json.code !== '000000') {
+            throw new Error(json.message || 'Binance API returned unsuccessful response');
+          }
+          return json.data || [];
+        });
+      });
 
-    const items = (json.data || []).map(item => {
-      const adv = item.adv;
-      const advertiser = item.advertiser;
-      const methods = (adv.tradeMethods || []).map(m => ({
-        id: m.identifier,
-        name: formatPaymentMethod(m.identifier)
-      }));
+      const pageResults = await Promise.all(pageRequests);
+      const combinedData = pageResults.flat();
 
-      return {
-        advId: adv.advNo,
-        price: parseFloat(adv.price),
-        priceStr: adv.price,
-        fiat: adv.fiatUnit,
-        asset: adv.asset,
-        available: parseFloat(adv.surplusAmount),
-        minLimit: parseFloat(adv.minSingleTransAmount),
-        maxLimit: parseFloat(adv.dynamicMaxSingleTransAmount || adv.maxSingleTransAmount),
-        merchant: {
-          id: advertiser.userNo,
-          name: advertiser.nickName,
-          orders: advertiser.monthOrderCount,
-          finishRate: Math.round((advertiser.monthFinishRate || 0) * 100),
-          isMerchant: advertiser.userType === 'merchant'
-        },
-        paymentMethods: methods
-      };
-    });
+      const items = combinedData.map(item => {
+        const adv = item.adv;
+        const advertiser = item.advertiser;
+        const methods = (adv.tradeMethods || []).map(m => ({
+          id: m.identifier,
+          name: formatPaymentMethod(m.identifier)
+        }));
+
+        return {
+          advId: adv.advNo,
+          exchange: 'binance',
+          exchangeName: 'Binance P2P',
+          price: parseFloat(adv.price),
+          priceStr: adv.price,
+          fiat: adv.fiatUnit,
+          asset: adv.asset,
+          available: parseFloat(adv.surplusAmount),
+          minLimit: parseFloat(adv.minSingleTransAmount),
+          maxLimit: parseFloat(adv.dynamicMaxSingleTransAmount || adv.maxSingleTransAmount),
+          merchant: {
+            id: advertiser.userNo,
+            name: advertiser.nickName,
+            orders: advertiser.monthOrderCount,
+            finishRate: Math.round((advertiser.monthFinishRate || 0) * 100),
+            isMerchant: advertiser.userType === 'merchant'
+          },
+          paymentMethods: methods
+        };
+      });
 
     // Exclude offers that equals or is below 10 USDT
     const minThreshold = config.MIN_OFFER_CRYPTO_AMOUNT || 10;

@@ -313,6 +313,8 @@ const elements = {
   lblExchangeFilter: document.getElementById('lbl-exchange-filter'),
   exchangePills: document.getElementById('exchange-pills'),
   pillAllEx: document.getElementById('pill-all-ex'),
+  pillBinanceEx: document.getElementById('pill-binance-ex'),
+  pillBybitEx: document.getElementById('pill-bybit-ex'),
   lblPaymentFilter: document.getElementById('lbl-payment-filter'),
   paymentPills: document.getElementById('payment-pills'),
   pillAllPm: document.getElementById('pill-all-pm'),
@@ -448,6 +450,8 @@ function applyLanguage(lang) {
   // Filters
   elements.lblExchangeFilter.textContent = t.exchangeLabel;
   elements.pillAllEx.textContent = t.allMarkets;
+  if (elements.pillBinanceEx) elements.pillBinanceEx.textContent = t.binanceName;
+  if (elements.pillBybitEx) elements.pillBybitEx.textContent = t.bybitName;
   elements.lblPaymentFilter.textContent = t.paymentLabel;
   elements.pillAllPm.textContent = t.allPayments;
   if (elements.pillBank) elements.pillBank.textContent = t.bankName;
@@ -886,9 +890,10 @@ function renderOffers(data) {
 
   elements.offersFeed.innerHTML = offers.map(ad => {
     const isFirst = ad.rank === 1;
+    const isBinance = ad.exchange === 'binance';
     const rankText = isFirst ? (isBuy ? t.cheapestBadge : t.highestBadge) : `#${ad.rank}`;
     const rankClass = isFirst ? 'rank-badge cheapest-badge' : 'rank-badge';
-    const cardClass = isFirst ? 'offer-card is-cheapest' : 'offer-card';
+    const cardClass = `${isFirst ? 'offer-card is-cheapest' : 'offer-card'} card-${ad.exchange}`;
 
     // Payment badges
     const paymentBadges = (ad.paymentMethods || []).map(pm => {
@@ -910,14 +915,15 @@ function renderOffers(data) {
       return `<span class="${pmClass}">${escapeHtml(displayName)}</span>`;
     }).join(' ');
 
-    const exClass = ad.exchange === 'binance' ? 'exchange-binance' : 'exchange-bybit';
-    const exIcon = ad.exchange === 'binance' ? '🟡' : '⚫';
-    const exName = ad.exchange === 'binance' ? (state.lang === 'ar' ? 'بينانس' : 'BINANCE') : (state.lang === 'ar' ? 'باي بيت' : 'BYBIT');
-    const tradeBtnClass = ad.exchange === 'binance' ? 'trade-action-btn trade-btn-binance' : 'trade-action-btn trade-btn-bybit';
+    const exClass = isBinance ? 'exchange-binance' : 'exchange-bybit';
+    const exIcon = isBinance ? '🟡' : '⚫';
+    const exName = isBinance ? (state.lang === 'ar' ? 'بينانس' : 'BINANCE') : (state.lang === 'ar' ? 'باي بيت' : 'BYBIT');
+    const tradeBtnClass = isBinance ? 'trade-action-btn trade-btn-binance' : 'trade-action-btn trade-btn-bybit';
+    const tradeExchangeLabel = isBinance ? 'BINANCE' : 'BYBIT';
     const newBadge = ad.isNewlySpotted ? `<span class="new-spotted-pill">${t.newDealBadge}</span>` : '';
 
     return `
-      <div class="${cardClass} ${isBuy ? 'is-buy' : 'is-sell'} ${ad.isNewlySpotted ? 'offer-card-fresh' : ''}">
+      <div class="${cardClass} ${isBuy ? 'is-buy' : 'is-sell'} ${ad.isNewlySpotted ? 'offer-card-fresh' : ''}" data-exchange="${ad.exchange}">
         
         <!-- Top Row: Rank, Exchange & Price -->
         <div class="offer-top-row">

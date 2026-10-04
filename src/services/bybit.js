@@ -100,6 +100,8 @@ async function fetchBybitP2P(fiat = 'DZD', asset = 'USDT', tradeType = 'BUY', si
 
       return {
         advId: String(item.id),
+        exchange: 'bybit',
+        exchangeName: 'Bybit P2P',
         price: parseFloat(item.price),
         priceStr: item.price,
         fiat: item.currencyId,

@@ -810,15 +810,37 @@ body {
 }
 
 .exchange-binance {
-  background: rgba(240, 185, 11, 0.15);
-  color: var(--binance-color);
-  border: 1px solid rgba(240, 185, 11, 0.3);
+  background: rgba(240, 185, 11, 0.18);
+  color: #f0b90b;
+  border: 1px solid rgba(240, 185, 11, 0.5);
+  box-shadow: 0 0 10px rgba(240, 185, 11, 0.12);
 }
 
 .exchange-bybit {
-  background: rgba(247, 166, 0, 0.15);
-  color: var(--bybit-color);
-  border: 1px solid rgba(247, 166, 0, 0.3);
+  background: rgba(255, 122, 0, 0.18);
+  color: #ff7a00;
+  border: 1px solid rgba(255, 122, 0, 0.5);
+  box-shadow: 0 0 10px rgba(255, 122, 0, 0.12);
+}
+
+.offer-card.card-binance {
+  border-inline-start: 3.5px solid #f0b90b;
+}
+
+.offer-card.card-bybit {
+  border-inline-start: 3.5px solid #ff7a00;
+}
+
+.filter-pill[data-exchange="binance"].active {
+  background: rgba(240, 185, 11, 0.18);
+  border-color: #f0b90b;
+  color: #f0b90b;
+}
+
+.filter-pill[data-exchange="bybit"].active {
+  background: rgba(255, 122, 0, 0.18);
+  border-color: #ff7a00;
+  color: #ff7a00;
 }
 
 .offer-price-col {
@@ -952,15 +974,27 @@ body {
 }
 
 .trade-btn-binance {
-  background: linear-gradient(135deg, #f0b90b 0%, #e09f00 100%);
-  color: #1a1500;
+  background: linear-gradient(135deg, #f0b90b 0%, #d89e00 100%);
+  color: #0b0e14;
   box-shadow: 0 3px 12px rgba(240, 185, 11, 0.35);
+  border: 1px solid #f0b90b;
+}
+
+.trade-btn-binance:hover {
+  background: linear-gradient(135deg, #fcd535 0%, #e0a500 100%);
+  box-shadow: 0 5px 16px rgba(240, 185, 11, 0.5);
 }
 
 .trade-btn-bybit {
-  background: linear-gradient(135deg, #f7a600 0%, #d87900 100%);
-  color: #1a1000;
-  box-shadow: 0 3px 12px rgba(247, 166, 0, 0.35);
+  background: linear-gradient(135deg, #ff7a00 0%, #e05e00 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 12px rgba(255, 122, 0, 0.4);
+  border: 1px solid #ff7a00;
+}
+
+.trade-btn-bybit:hover {
+  background: linear-gradient(135deg, #ff8c1a 0%, #f06a00 100%);
+  box-shadow: 0 5px 16px rgba(255, 122, 0, 0.55);
 }
 
 /* Empty & Loading States */
