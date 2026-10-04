@@ -7,10 +7,10 @@ const i18n = {
   ar: {
     dir: 'rtl',
     brandTitle: 'منظار P2P',
-    syncStatus: 'عروض مباشرة',
+    syncStatus: '⚡ رصد فوري (3 ث)',
     retryingStatus: 'جاري الاتصال',
     greeting: 'متداول تيليجرام',
-    priceAlertBtn: 'تنبيه سعر',
+    priceAlertBtn: '+ ضبط تنبيه',
     tabBuyTitle: '🟢 شراء USDT',
     tabBuySub: 'أرخص العروض أولاً',
     tabSellTitle: '🔴 بيع USDT',
@@ -36,6 +36,7 @@ const i18n = {
     tryFilterReset: 'جرب اختيار "كل الأسواق" أو "كل الطرق".',
     cheapestBadge: '🥇 الأرخص',
     highestBadge: '🥇 الأعلى',
+    newDealBadge: '⚡ جديد',
     orders: 'طلب',
     completion: 'نسبة الإكمال',
     orderLimits: 'حدود الطلب',
@@ -44,7 +45,7 @@ const i18n = {
     alertsHeading: 'تنبيهات الأسعار الخاصة بك',
     alertsSub: 'إشعارات فورية تصلك مباشرة على تيليجرام',
     noAlerts: '🔔 لا توجد تنبيهات نشطة حالياً.',
-    noAlertsSub: 'اضغط على "تنبيه سعر" أعلاه لتصلك إشعارات فورية عند توفر أسعار تناسبك.',
+    noAlertsSub: 'اضغط على "ضبط تنبيه" أعلاه لتصلك إشعارات فورية عند توفر أسعار تناسبك.',
     delete: 'حذف',
     modalTitle: 'إنشاء تنبيه سعر',
     targetExchange: 'المنصة المستهدفة',
@@ -68,13 +69,17 @@ const i18n = {
     toastAlertDeleted: '🗑️ تم حذف التنبيه',
     updatedAt: 'تم التحديث:',
     footerText: 'منظار P2P • منصات بينانس وباي بيت المباشرة • تداول بنقرة واحدة',
-    myAlertsBtn: 'تنبيهاتي',
-    topActiveAlertsTitle: 'تنبيهاتك النشطة',
-    manageAlerts: 'إدارة 📋',
+    myAlertsBtn: 'إدارة التنبيهات',
+    topActiveAlertsTitle: 'مركز إدارة التنبيهات',
+    manageAlerts: 'إدارة شاملة 📋',
     newAlertBtn: '+ جديد',
-    modalMyAlertsTitle: '📋 تنبيهاتي النشطة',
-    modalMyAlertsSub: 'إشعارات فورية تصلك على تيليجرام',
+    modalMyAlertsTitle: '📋 إدارة تنبيهاتي النشطة',
+    modalMyAlertsSub: 'تنبيهات غير محدودة ومجانية 100% ♾️ • إشعارات تيليجرام فورية',
     addNewAlertQuick: '➕ ضبط تنبيه جديد',
+    emptyTopAlerts: '⚡ لم تضبط أي تنبيه بعد — اضغط هنا لضبط تنبيه فوري مجاناً وبدون حدود! 🚀',
+    lblFabText: 'إدارة التنبيهات',
+    activeAlerts: 'تنبيهات نشطة',
+    unlimitedAlerts: 'غير محدودة ♾️',
     close: 'إغلاق',
     targetQtyLabel: 'الكمية المطلوبة',
     targetQtyPlaceholder: '> 10 (مثال: 100)',
@@ -91,10 +96,10 @@ const i18n = {
   en: {
     dir: 'ltr',
     brandTitle: 'P2P Scope',
-    syncStatus: 'LIVE OFFERS',
+    syncStatus: '⚡ LIVE SCOUT (3s)',
     retryingStatus: 'RECONNECTING',
     greeting: 'Telegram Trader',
-    priceAlertBtn: 'Price Alert',
+    priceAlertBtn: '+ New Alert',
     tabBuyTitle: '🟢 BUY USDT',
     tabBuySub: 'Cheapest Offers First',
     tabSellTitle: '🔴 SELL USDT',
@@ -115,20 +120,21 @@ const i18n = {
     offersHeadingSell: 'Best SELL Offers',
     offersSubBuy: 'Sorted by lowest price first',
     offersSubSell: 'Sorted by highest rate first',
-    loadingOffers: 'Fetching live offers from Binance & Bybit...',
+    loadingOffers: 'Scouting live offers from Binance & Bybit...',
     noOffers: 'No active offers found matching current filters.',
     tryFilterReset: 'Try selecting "All Markets" or "All Methods".',
     cheapestBadge: '🥇 CHEAPEST',
     highestBadge: '🥇 HIGHEST',
+    newDealBadge: '⚡ NEW',
     orders: 'orders',
     completion: 'completion',
     orderLimits: 'Order Limits',
     available: 'Available',
     tradeOn: '🚀 Trade on',
     alertsHeading: 'Your Price Alerts',
-    alertsSub: 'Automated Telegram push notifications',
+    alertsSub: 'Instant automated Telegram push notifications',
     noAlerts: '🔔 No active alerts yet.',
-    noAlertsSub: 'Tap "Price Alert" above to get notified when cheap offers enter your target price range.',
+    noAlertsSub: 'Tap "+ New Alert" above to get instant push notifications whenever great deals match your price!',
     delete: 'Delete',
     modalTitle: 'Create Price Alert',
     targetExchange: 'Target Exchange',
@@ -148,17 +154,21 @@ const i18n = {
     chatIdHelp: 'Telegram ID auto-synced in background:',
     cancel: 'Cancel',
     createAlertSubmit: 'Create Alert',
-    toastAlertCreated: '🎯 Price alert set successfully!',
+    toastAlertCreated: '🎯 Price alert set successfully! (Unlimited ♾️)',
     toastAlertDeleted: '🗑️ Alert removed',
     updatedAt: 'Updated:',
-    footerText: 'P2P Scope • Live Binance & Bybit Aggregator • 1-Click Direct Trade',
-    myAlertsBtn: 'My Alerts',
-    topActiveAlertsTitle: 'Your Active Alerts',
-    manageAlerts: 'Manage 📋',
+    footerText: 'P2P Scope • Live Binance & Bybit Fast Aggregator • 1-Click Direct Trade',
+    myAlertsBtn: 'Manage Alerts',
+    topActiveAlertsTitle: 'Alert Management Hub',
+    manageAlerts: 'Full View 📋',
     newAlertBtn: '+ New',
     modalMyAlertsTitle: '📋 My Active Alerts',
-    modalMyAlertsSub: 'Real-time Telegram notifications',
+    modalMyAlertsSub: '100% Free & Unlimited ♾️ • Instant Telegram notifications',
     addNewAlertQuick: '➕ Set New Alert',
+    emptyTopAlerts: '⚡ No alerts set yet — Tap here to set an instant alert for free & without limits! 🚀',
+    lblFabText: 'Manage Alerts',
+    activeAlerts: 'Active Alerts',
+    unlimitedAlerts: 'Unlimited ♾️',
     close: 'Close',
     targetQtyLabel: 'Target Quantity',
     targetQtyPlaceholder: '> 10 (e.g. 100)',
@@ -175,10 +185,10 @@ const i18n = {
   fr: {
     dir: 'ltr',
     brandTitle: 'P2P Scope',
-    syncStatus: 'OFFRES EN DIRECT',
+    syncStatus: '⚡ DIRECT (3s)',
     retryingStatus: 'CONNEXION',
     greeting: 'Trader Telegram',
-    priceAlertBtn: 'Alerte Prix',
+    priceAlertBtn: '+ Alerte',
     tabBuyTitle: '🟢 ACHETER USDT',
     tabBuySub: 'Moins chers en premier',
     tabSellTitle: '🔴 VENDRE USDT',
@@ -199,20 +209,21 @@ const i18n = {
     offersHeadingSell: 'Meilleures offres de vente',
     offersSubBuy: 'Classées du prix le plus bas au plus haut',
     offersSubSell: 'Classées du prix le plus haut au plus bas',
-    loadingOffers: 'Chargement des offres Binance & Bybit...',
+    loadingOffers: 'Recherche rapide des offres Binance & Bybit...',
     noOffers: 'Aucune offre trouvée avec ces filtres.',
     tryFilterReset: 'Essayez de sélectionner "Tous les marchés" ou "Tous les paiements".',
     cheapestBadge: '🥇 LE MOINS CHER',
     highestBadge: '🥇 LE PLUS HAUT',
+    newDealBadge: '⚡ NOUVEAU',
     orders: 'ordres',
     completion: 'taux de réussite',
     orderLimits: 'Limites d\'ordre',
     available: 'Disponible',
     tradeOn: '🚀 Trader sur',
     alertsHeading: 'Vos alertes de prix',
-    alertsSub: 'Notifications push automatiques sur Telegram',
-    noAlerts: '🔔 Aucune alerte active.',
-    noAlertsSub: 'Appuyez sur "Alerte Prix" ci-dessus pour recevoir des notifications Telegram.',
+    alertsSub: 'Notifications push directes et instantanées sur Telegram',
+    noAlerts: '🔔 Aucune alerte active pour le moment.',
+    noAlertsSub: 'Appuyez sur "+ Alerte" ci-dessus pour recevoir des notifications Telegram dès qu\'une offre correspond !',
     delete: 'Supprimer',
     modalTitle: 'Créer une alerte de prix',
     targetExchange: 'Marché cible',
@@ -232,17 +243,21 @@ const i18n = {
     chatIdHelp: 'ID Telegram synchronisé en arrière-plan :',
     cancel: 'Annuler',
     createAlertSubmit: 'Créer l\'alerte',
-    toastAlertCreated: '🎯 Alerte configurée avec succès !',
+    toastAlertCreated: '🎯 Alerte configurée avec succès ! (Illimitées ♾️)',
     toastAlertDeleted: '🗑️ Alerte supprimée',
     updatedAt: 'Mis à jour:',
     footerText: 'P2P Scope • Agrégateur Binance & Bybit en direct • Trade en 1 clic',
-    myAlertsBtn: 'Mes Alertes',
-    topActiveAlertsTitle: 'Vos alertes actives',
-    manageAlerts: 'Gérer 📋',
+    myAlertsBtn: 'Gérer Alertes',
+    topActiveAlertsTitle: 'Centre de gestion des alertes',
+    manageAlerts: 'Vue globale 📋',
     newAlertBtn: '+ Nouveau',
     modalMyAlertsTitle: '📋 Mes Alertes Actives',
-    modalMyAlertsSub: 'Notifications Telegram en direct',
+    modalMyAlertsSub: '100% Gratuit et Illimité ♾️ • Notifications Telegram en direct',
     addNewAlertQuick: '➕ Nouvelle alerte',
+    emptyTopAlerts: '⚡ Aucune alerte définie — Cliquez ici pour créer une alerte instantanée et illimitée ! 🚀',
+    lblFabText: 'Gérer Alertes',
+    activeAlerts: 'Alertes Actives',
+    unlimitedAlerts: 'Illimitées ♾️',
     close: 'Fermer',
     targetQtyLabel: 'Quantité souhaitée',
     targetQtyPlaceholder: '> 10 (ex. 100)',
@@ -270,8 +285,6 @@ const state = {
   userName: 'Trader',
   offersData: null,
   alerts: [],
-  maxAlerts: 1,
-  referralInfo: null,
   pollTimer: null
 };
 
@@ -330,7 +343,6 @@ const elements = {
   lblNoAlertsSub: document.getElementById('lbl-no-alerts-sub'),
 
   // Top My Alerts Button & Ribbon
-  openInviteModalBtn: document.getElementById('open-invite-modal-btn'),
   openMyAlertsBtn: document.getElementById('open-my-alerts-btn'),
   lblMyAlertsTop: document.getElementById('lbl-my-alerts-top'),
   topAlertsCount: document.getElementById('top-alerts-count'),
@@ -389,15 +401,10 @@ const elements = {
   saveAlertBtn: document.getElementById('save-alert-btn'),
   modalFiatLabels: document.querySelectorAll('.modal-fiat-label'),
 
-  // Invite / Referral Modal
-  inviteModal: document.getElementById('invite-modal'),
-  closeInviteModalBtn: document.getElementById('close-invite-modal-btn'),
-  closeInviteBtnFooter: document.getElementById('close-invite-btn-footer'),
-  statReferralsCount: document.getElementById('stat-referrals-count'),
-  statAllowedAlerts: document.getElementById('stat-allowed-alerts'),
-  referralLinkInput: document.getElementById('referral-link-input'),
-  btnCopyRefLink: document.getElementById('btn-copy-ref-link'),
-  btnShareTelegram: document.getElementById('btn-share-telegram'),
+  // Floating Alert Shortcut (Mobile & Scroll)
+  floatingAlertsBtn: document.getElementById('floating-alerts-btn'),
+  fabAlertsCount: document.getElementById('fab-alerts-count'),
+  lblFabText: document.getElementById('lbl-fab-text'),
 
   // Toast & Footer
   toast: document.getElementById('toast'),
@@ -470,6 +477,7 @@ function applyLanguage(lang) {
   if (elements.lblMyAlertsModalSub) elements.lblMyAlertsModalSub.textContent = t.modalMyAlertsSub;
   if (elements.btnModalAddAlertQuick) elements.btnModalAddAlertQuick.textContent = t.addNewAlertQuick;
   if (elements.closeMyAlertsBtnFooter) elements.closeMyAlertsBtnFooter.textContent = t.close;
+  if (elements.lblFabText) elements.lblFabText.textContent = t.lblFabText;
 
   // Modal
   elements.lblModalTitle.textContent = t.modalTitle;
@@ -723,27 +731,24 @@ function setupEventListeners() {
     });
   }
 
-  // Invite Modal Listeners
-  if (elements.openInviteModalBtn) {
-    elements.openInviteModalBtn.addEventListener('click', openInviteModal);
-  }
-  if (elements.closeInviteModalBtn) {
-    elements.closeInviteModalBtn.addEventListener('click', closeInviteModal);
-  }
-  if (elements.closeInviteBtnFooter) {
-    elements.closeInviteBtnFooter.addEventListener('click', closeInviteModal);
-  }
-  if (elements.inviteModal) {
-    elements.inviteModal.addEventListener('click', (e) => {
-      if (e.target === elements.inviteModal) closeInviteModal();
+  // Floating Alerts Shortcut (Mobile & Scroll)
+  if (elements.floatingAlertsBtn) {
+    elements.floatingAlertsBtn.addEventListener('click', () => {
+      triggerHaptic('medium');
+      openMyAlertsModal();
     });
   }
-  if (elements.btnCopyRefLink) {
-    elements.btnCopyRefLink.addEventListener('click', handleCopyRefLink);
-  }
-  if (elements.btnShareTelegram) {
-    elements.btnShareTelegram.addEventListener('click', handleShareTelegram);
-  }
+
+  // Scroll listener to show/hide floating shortcut
+  window.addEventListener('scroll', () => {
+    if (elements.floatingAlertsBtn) {
+      if (window.scrollY > 150) {
+        elements.floatingAlertsBtn.classList.add('visible');
+      } else {
+        elements.floatingAlertsBtn.classList.remove('visible');
+      }
+    }
+  }, { passive: true });
 }
 
 function triggerHaptic(type = 'light') {
@@ -772,46 +777,6 @@ function closeMyAlertsModal() {
   if (elements.myAlertsModal) elements.myAlertsModal.classList.remove('show');
 }
 
-function openInviteModal() {
-  triggerHaptic('light');
-  loadReferralInfo();
-  if (elements.inviteModal) elements.inviteModal.classList.add('show');
-}
-
-function closeInviteModal() {
-  if (elements.inviteModal) elements.inviteModal.classList.remove('show');
-}
-
-function handleCopyRefLink() {
-  triggerHaptic('medium');
-  if (elements.referralLinkInput) {
-    elements.referralLinkInput.select();
-    navigator.clipboard.writeText(elements.referralLinkInput.value).then(() => {
-      showToast(state.lang === 'ar' ? '📋 تم نسخ رابط الدعوة بنجاح!' : '📋 Referral link copied!');
-      if (window.Telegram?.WebApp?.HapticFeedback) {
-        window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
-      }
-    }).catch(() => {
-      showToast(elements.referralLinkInput.value);
-    });
-  }
-}
-
-function handleShareTelegram() {
-  triggerHaptic('heavy');
-  const link = elements.referralLinkInput ? elements.referralLinkInput.value : '';
-  const text = encodeURIComponent(state.lang === 'ar' 
-    ? 'تطبيق وبوت P2P Scope لمراقبة أسعار USDT في الجزائر مع تنبيهات فورية مجاناً! 🇩🇿⚡'
-    : 'P2P Scope - Live Binance & Bybit Algerian Dinar P2P rates & instant price alerts! 🚀');
-  const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${text}`;
-
-  if (window.Telegram?.WebApp?.openTelegramLink) {
-    window.Telegram.WebApp.openTelegramLink(shareUrl);
-  } else {
-    window.open(shareUrl, '_blank');
-  }
-}
-
 function showToast(msg) {
   elements.toast.textContent = msg;
   elements.toast.classList.add('show');
@@ -832,8 +797,7 @@ async function loadData(manual = false) {
     await Promise.all([
       loadOffers(),
       loadMarketStats(),
-      loadAlerts(),
-      loadReferralInfo()
+      loadAlerts()
     ]);
 
     elements.lastUpdatedText.textContent = `${t.updatedAt} ${new Date().toLocaleTimeString()}`;
@@ -950,15 +914,17 @@ function renderOffers(data) {
     const exIcon = ad.exchange === 'binance' ? '🟡' : '⚫';
     const exName = ad.exchange === 'binance' ? (state.lang === 'ar' ? 'بينانس' : 'BINANCE') : (state.lang === 'ar' ? 'باي بيت' : 'BYBIT');
     const tradeBtnClass = ad.exchange === 'binance' ? 'trade-action-btn trade-btn-binance' : 'trade-action-btn trade-btn-bybit';
+    const newBadge = ad.isNewlySpotted ? `<span class="new-spotted-pill">${t.newDealBadge}</span>` : '';
 
     return `
-      <div class="${cardClass} ${isBuy ? 'is-buy' : 'is-sell'}">
+      <div class="${cardClass} ${isBuy ? 'is-buy' : 'is-sell'} ${ad.isNewlySpotted ? 'offer-card-fresh' : ''}">
         
         <!-- Top Row: Rank, Exchange & Price -->
         <div class="offer-top-row">
           <div class="rank-and-exchange">
             <span class="${rankClass}">${rankText}</span>
             <span class="exchange-tag ${exClass}">${exIcon} ${exName}</span>
+            ${newBadge}
           </div>
           <div class="offer-price-col">
             <div class="offer-price">${ad.price.toFixed(2)}</div>
@@ -1063,19 +1029,19 @@ async function loadAlerts() {
 function renderAlerts(alerts) {
   const t = i18n[state.lang] || i18n.ar;
   const count = alerts ? alerts.length : 0;
-  const max = state.maxAlerts || 1;
 
   // 1. Update count badges
-  if (elements.topAlertsCount) elements.topAlertsCount.textContent = `${count}/${max}`;
-  if (elements.ribbonAlertsCount) elements.ribbonAlertsCount.textContent = `${count}/${max}`;
+  if (elements.topAlertsCount) elements.topAlertsCount.textContent = `${count}`;
+  if (elements.ribbonAlertsCount) elements.ribbonAlertsCount.textContent = `${count} ${t.activeAlerts || 'نشط'}`;
+  if (elements.fabAlertsCount) elements.fabAlertsCount.textContent = `${count}`;
   if (elements.alertsCountBadge) {
-    elements.alertsCountBadge.textContent = `${count}/${max} ${state.lang === 'ar' ? 'تنبيهات نشطة' : 'Active Alerts'}`;
+    elements.alertsCountBadge.textContent = `${count} ${state.lang === 'ar' ? 'تنبيهات نشطة (غير محدودة ♾️)' : 'Active Alerts (Unlimited ♾️)'}`;
   }
 
   // 2. Render Top Active Alerts Ribbon (Chips) at the top of the Mini App
   if (elements.topActiveAlertsBar && elements.topAlertsChips) {
+    elements.topActiveAlertsBar.style.display = 'block';
     if (count > 0) {
-      elements.topActiveAlertsBar.style.display = 'flex';
       elements.topAlertsChips.innerHTML = alerts.map(alt => {
         const isBuy = alt.tradeType === 'BUY';
         const exIcon = alt.exchange === 'binance' ? '🟡' : alt.exchange === 'bybit' ? '⚫' : '🌐';
@@ -1108,8 +1074,18 @@ function renderAlerts(alerts) {
         });
       });
     } else {
-      elements.topActiveAlertsBar.style.display = 'none';
-      elements.topAlertsChips.innerHTML = '';
+      elements.topAlertsChips.innerHTML = `
+        <button type="button" class="empty-alerts-chip-btn" id="empty-alerts-cta">
+          ${t.emptyTopAlerts}
+        </button>
+      `;
+      const ctaBtn = document.getElementById('empty-alerts-cta');
+      if (ctaBtn) {
+        ctaBtn.addEventListener('click', () => {
+          triggerHaptic('light');
+          openModal();
+        });
+      }
     }
   }
 
@@ -1118,12 +1094,26 @@ function renderAlerts(alerts) {
     <div class="no-alerts-placeholder">
       <span>${t.noAlerts}</span>
       <p>${t.noAlertsSub}</p>
+      <button type="button" class="btn-submit" style="margin-top: 10px; width: auto; padding: 8px 16px; font-size: 0.82rem;" id="btn-empty-create-alert">
+        ${t.addNewAlertQuick || '+ ضبط تنبيه جديد'}
+      </button>
     </div>
   `;
 
   if (!count) {
-    if (elements.alertsList) elements.alertsList.innerHTML = emptyHtml;
-    if (elements.modalAlertsList) elements.modalAlertsList.innerHTML = emptyHtml;
+    if (elements.alertsList) {
+      elements.alertsList.innerHTML = emptyHtml;
+      const b = elements.alertsList.querySelector('#btn-empty-create-alert');
+      if (b) b.addEventListener('click', openModal);
+    }
+    if (elements.modalAlertsList) {
+      elements.modalAlertsList.innerHTML = emptyHtml;
+      const b = elements.modalAlertsList.querySelector('#btn-empty-create-alert');
+      if (b) b.addEventListener('click', () => {
+        closeMyAlertsModal();
+        openModal();
+      });
+    }
     return;
   }
 
@@ -1164,36 +1154,61 @@ function renderAlerts(alerts) {
             </div>
           ` : ''}
         </div>
-        <button class="btn-delete-alert" data-id="${alt.id}">${t.delete}</button>
+        <div class="alert-actions-cluster">
+          <button type="button" class="btn-toggle-alert ${alt.active ? 'is-active' : 'is-paused'}" data-id="${alt.id}" data-active="${alt.active ? 'true' : 'false'}" title="${alt.active ? 'إيقاف مؤقت' : 'تفعيل'}">
+            ${alt.active ? '⏸️' : '▶️'}
+          </button>
+          <button type="button" class="btn-delete-alert" data-id="${alt.id}">${t.delete}</button>
+        </div>
       </div>
     `;
   }).join('');
 
-  if (elements.alertsList) {
-    elements.alertsList.innerHTML = cardsHtml;
-    elements.alertsList.querySelectorAll('.btn-delete-alert').forEach(btn => {
+  const attachCardHandlers = (container) => {
+    if (!container) return;
+    container.innerHTML = cardsHtml;
+    container.querySelectorAll('.btn-delete-alert').forEach(btn => {
       btn.addEventListener('click', async (e) => {
         triggerHaptic('medium');
         const id = e.currentTarget.dataset.id;
         await deleteAlert(id);
       });
     });
-  }
+    container.querySelectorAll('.btn-toggle-alert').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        triggerHaptic('light');
+        const id = e.currentTarget.dataset.id;
+        const currentActive = e.currentTarget.dataset.active === 'true';
+        await toggleAlertActive(id, !currentActive);
+      });
+    });
+  };
 
-  if (elements.modalAlertsList) {
-    elements.modalAlertsList.innerHTML = cardsHtml;
-    elements.modalAlertsList.querySelectorAll('.btn-delete-alert').forEach(btn => {
-      btn.addEventListener('click', async (e) => {
-        triggerHaptic('medium');
-        const id = e.currentTarget.dataset.id;
-        await deleteAlert(id);
-      });
+  attachCardHandlers(elements.alertsList);
+  attachCardHandlers(elements.modalAlertsList);
+}
+
+/**
+ * Toggle Alert Active/Paused State
+ */
+async function toggleAlertActive(alertId, newActiveState) {
+  try {
+    const res = await fetch(`/api/alerts/${alertId}/toggle?chatId=${state.chatId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ active: newActiveState })
     });
+    const json = await res.json();
+    if (json.success) {
+      loadAlerts();
+    }
+  } catch (err) {
+    console.error('Failed to toggle alert:', err);
   }
 }
 
 /**
- * Create Alert
+ * Create Alert (Unlimited & Instant)
  */
 async function handleCreateAlert(e) {
   e.preventDefault();
@@ -1244,20 +1259,6 @@ async function handleCreateAlert(e) {
     payload.maxTriggers = maxTriggersVal;
   }
 
-  const maxLimit = state.maxAlerts || 1;
-  if (state.alerts && state.alerts.filter(a => a.active).length >= maxLimit) {
-    const msg = maxLimit === 1
-      ? (state.lang === 'ar' ? '⚠️ لديك تنبيه واحد متاح. ادعُ صديقاً لفتح خانات إضافية! 🎁' : '⚠️ Limit of 1 alert reached. Invite a friend to unlock more! 🎁')
-      : (state.lang === 'ar' ? `⚠️ بلغت الحد الأقصى (${maxLimit} تنبيهات). ادعُ صديقاً لفتح المزيد! 🎁` : `⚠️ Limit of ${maxLimit} alerts reached. Invite a friend to unlock more! 🎁`);
-    showToast(msg);
-    if (window.Telegram?.WebApp?.HapticFeedback) {
-      window.Telegram.WebApp.HapticFeedback.notificationOccurred('warning');
-    }
-    closeModal();
-    openInviteModal();
-    return;
-  }
-
   try {
     const res = await fetch('/api/alerts', {
       method: 'POST',
@@ -1278,40 +1279,9 @@ async function handleCreateAlert(e) {
       if (window.Telegram?.WebApp?.HapticFeedback) {
         window.Telegram.WebApp.HapticFeedback.notificationOccurred('error');
       }
-      closeModal();
-      openInviteModal();
     }
   } catch (err) {
     showToast(`Failed to save alert: ${err.message}`);
-  }
-}
-
-/**
- * Load Referral Info & Stats
- */
-async function loadReferralInfo() {
-  if (!state.chatId) return;
-  try {
-    const res = await fetch(`/api/referral?chatId=${state.chatId}`);
-    const json = await res.json();
-    if (json.success && json.data) {
-      state.referralInfo = json.data;
-      state.maxAlerts = json.data.maxAlerts || 1;
-
-      if (elements.statReferralsCount) elements.statReferralsCount.textContent = json.data.referralsCount || 0;
-      if (elements.statAllowedAlerts) elements.statAllowedAlerts.textContent = `${json.data.maxAlerts} / ${json.data.maxAllowed}`;
-      if (elements.referralLinkInput) elements.referralLinkInput.value = json.data.referralLink;
-
-      // Update badge dynamically
-      const count = state.alerts ? state.alerts.length : 0;
-      if (elements.topAlertsCount) elements.topAlertsCount.textContent = `${count}/${state.maxAlerts}`;
-      if (elements.ribbonAlertsCount) elements.ribbonAlertsCount.textContent = `${count}/${state.maxAlerts}`;
-      if (elements.alertsCountBadge) {
-        elements.alertsCountBadge.textContent = `${count}/${state.maxAlerts} ${state.lang === 'ar' ? 'تنبيهات نشطة' : 'Active Alerts'}`;
-      }
-    }
-  } catch (err) {
-    console.error('Failed to load referral info:', err);
   }
 }
 
@@ -1335,13 +1305,23 @@ async function deleteAlert(alertId) {
 }
 
 /**
- * Background Polling
+ * Background Fast Polling (3000ms with smart visibility tab-suspend)
  */
 function startPolling() {
   if (state.pollTimer) clearInterval(state.pollTimer);
   state.pollTimer = setInterval(() => {
-    loadOffers();
-  }, 10000);
+    if (!document.hidden) {
+      loadOffers();
+    }
+  }, 3000);
+
+  // Resume instantly as soon as user returns to tab
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      loadOffers();
+      loadAlerts();
+    }
+  });
 }
 
 function escapeHtml(str) {

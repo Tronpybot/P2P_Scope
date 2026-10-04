@@ -4,11 +4,10 @@
 
 const config = require('../config');
 
-const CACHE_TTL_MS = 6000;
-let cache = {
-  buy: { timestamp: 0, data: null },
-  sell: { timestamp: 0, data: null }
-};
+const CACHE_TTL_MS = 2000;
+const cache = {};
+const inFlightRequests = new Map();
+let backoffUntil = 0;
 
 const BYBIT_PAYMENT_NAMES = {
   '152': 'BaridiMob',
@@ -37,23 +36,39 @@ function formatBybitPayment(id) {
 async function fetchBybitP2P(fiat = 'DZD', asset = 'USDT', tradeType = 'BUY', size = 10) {
   const cacheKey = `${fiat}_${asset}_${tradeType}`;
   const now = Date.now();
+
+  // Micro-cache check
   if (cache[cacheKey] && now - cache[cacheKey].timestamp < CACHE_TTL_MS) {
     return cache[cacheKey].data;
   }
 
-  const url = 'https://api2.bybit.com/fiat/otc/item/online';
-  // Bybit convention: side '1' = Buy crypto (takers buy), '0' = Sell crypto (takers sell)
-  const side = tradeType === 'BUY' ? '1' : '0';
+  // Single-flight deduplication: reuse active in-flight fetch promise
+  if (inFlightRequests.has(cacheKey)) {
+    return inFlightRequests.get(cacheKey);
+  }
 
-  const payload = {
-    userId: '',
-    tokenId: asset,
-    currencyId: fiat,
-    payment: [],
-    side,
-    size: String(Math.max(parseInt(size, 10) || 10, 20)),
-    page: '1'
-  };
+  // Adaptive rate-limit backoff guard
+  if (now < backoffUntil) {
+    if (cache[cacheKey]?.data) {
+      return { ...cache[cacheKey].data, isStale: true };
+    }
+  }
+
+  const fetchPromise = (async () => {
+    const url = 'https://api2.bybit.com/fiat/otc/item/online';
+    // Bybit convention: side '1' = Buy crypto (takers buy), '0' = Sell crypto (takers sell)
+    const side = tradeType === 'BUY' ? '1' : '0';
+    const scoutDepth = config.SCOUT_PAGE_SIZE || 30;
+
+    const payload = {
+      userId: '',
+      tokenId: asset,
+      currencyId: fiat,
+      payment: [],
+      side,
+      size: String(Math.max(parseInt(size, 10) || 10, scoutDepth)),
+      page: '1'
+    };
 
   try {
     const res = await fetch(url, {
@@ -137,11 +152,24 @@ async function fetchBybitP2P(fiat = 'DZD', asset = 'USDT', tradeType = 'BUY', si
     cache[cacheKey] = { timestamp: now, data: result };
     return result;
   } catch (err) {
-    console.error(`[Bybit Service] Error fetching ${tradeType} for ${asset}/${fiat}:`, err.message);
+    if (err.message && (err.message.includes('429') || err.message.includes('403') || err.message.includes('10002'))) {
+      backoffUntil = Date.now() + 10000; // 10s backoff on rate limit
+      console.warn(`[Bybit Service] Rate limit encountered, backing off for 10s: ${err.message}`);
+    } else {
+      console.error(`[Bybit Service] Error fetching ${tradeType} for ${asset}/${fiat}:`, err.message);
+    }
     if (cache[cacheKey]?.data) {
       return { ...cache[cacheKey].data, isStale: true };
     }
     throw err;
+  }
+  })();
+
+  inFlightRequests.set(cacheKey, fetchPromise);
+  try {
+    return await fetchPromise;
+  } finally {
+    inFlightRequests.delete(cacheKey);
   }
 }
 

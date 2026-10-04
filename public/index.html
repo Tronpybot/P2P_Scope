@@ -61,7 +61,7 @@
       </div>
     </header>
 
-    <!-- User Meta & Alert Action Bar (HIGHLIGHTED MAIN IDEA) -->
+    <!-- User Meta & Front Alert Action Hub -->
     <section class="user-meta-bar hero-highlight-bar" id="hero-profile-bar">
       <div class="user-greeting">
         <div class="user-avatar-wrap">
@@ -76,34 +76,33 @@
         </div>
       </div>
       <div class="hero-actions-cluster">
-        <button id="open-invite-modal-btn" class="btn-top-invite" title="دعوة صديق وفتح تنبيهات إضافية">
-          <span class="btn-icon">🎁</span>
-          <span id="lbl-invite-top">دعوة صديق</span>
-        </button>
-        <button id="open-my-alerts-btn" class="btn-top-myalerts" title="عرض تنبيهاتي النشطة">
+        <button id="open-my-alerts-btn" class="btn-top-myalerts prominent-alert-btn" title="إدارة تنبيهاتي النشطة">
           <span class="btn-icon">📋</span>
-          <span id="lbl-my-alerts-top">تنبيهاتي</span>
-          <span class="badge-count-pill" id="top-alerts-count">0/1</span>
+          <span id="lbl-my-alerts-top">إدارة التنبيهات</span>
+          <span class="badge-count-pill" id="top-alerts-count">0</span>
         </button>
         <button id="open-alert-modal-btn" class="btn-create-alert glowing-hero-btn">
           <span class="btn-icon">🔔</span>
-          <span id="lbl-price-alert-btn">تنبيه سعر</span>
+          <span id="lbl-price-alert-btn">+ ضبط تنبيه</span>
         </button>
       </div>
     </section>
 
-    <!-- Quick Access Top Active Alerts Bar (Always at top, not on bottom!) -->
-    <section class="top-active-alerts-bar" id="top-active-alerts-bar" style="display: none;">
+    <!-- Top Alert Control Center (Front & Center) -->
+    <section class="top-active-alerts-bar" id="top-active-alerts-bar">
       <div class="top-alerts-header">
         <div class="top-alerts-title">
           <span class="top-alerts-icon">🔔</span>
-          <span id="lbl-top-active-title">تنبيهاتك النشطة</span>
-          <span class="top-alerts-count" id="ribbon-alerts-count">0</span>
+          <span id="lbl-top-active-title">مركز إدارة التنبيهات</span>
+          <span class="top-alerts-count" id="ribbon-alerts-count">0 نشط</span>
+          <span class="unlimited-pill-tag">♾️ غير محدودة</span>
         </div>
-        <button type="button" class="btn-manage-alerts" id="btn-manage-alerts">إدارة 📋</button>
+        <div class="top-alerts-actions">
+          <button type="button" class="btn-manage-alerts" id="btn-manage-alerts">إدارة شاملة 📋</button>
+        </div>
       </div>
       <div class="top-alerts-scroll" id="top-alerts-chips">
-        <!-- Rendered dynamically as interactive chips -->
+        <!-- Rendered dynamically as interactive chips or empty quick guide -->
       </div>
     </section>
 
@@ -355,8 +354,10 @@
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h3 id="lbl-my-alerts-modal-title">📋 تنبيهاتي النشطة</h3>
-          <p class="modal-sub-desc" id="lbl-my-alerts-modal-sub" style="font-size: 0.72rem; color: var(--text-dim); margin-top: 2px;">إشعارات فورية تصلك على تيليجرام</p>
+          <h3 id="lbl-my-alerts-modal-title">📋 إدارة تنبيهاتي النشطة</h3>
+          <p class="modal-sub-desc" id="lbl-my-alerts-modal-sub" style="font-size: 0.76rem; color: #38bdf8; margin-top: 3px;">
+            <span class="pulse-emerald-dot"></span> تنبيهات غير محدودة ومجانية 100% ♾️ • إشعارات تيليجرام فورية
+          </p>
         </div>
         <button type="button" class="modal-close-btn" id="close-my-alerts-modal-btn">&times;</button>
       </div>
@@ -372,59 +373,12 @@
     </div>
   </div>
 
-  <!-- Invite Friends & Earn Alerts Modal -->
-  <div class="modal-backdrop" id="invite-modal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div>
-          <h3 id="lbl-invite-modal-title">🎁 دعوة الأصدقاء وزيادة التنبيهات</h3>
-          <p class="modal-sub-desc" id="lbl-invite-modal-sub" style="font-size: 0.76rem; color: #10b981; margin-top: 2px;">لكل صديق ينضم عبر رابطك = +1 تنبيه إضافي مجاناً!</p>
-        </div>
-        <button type="button" class="modal-close-btn" id="close-invite-modal-btn">&times;</button>
-      </div>
-
-      <div class="invite-modal-body">
-        <div class="referral-stats-grid">
-          <div class="referral-stat-box">
-            <span class="stat-number" id="stat-referrals-count">0</span>
-            <span class="stat-label" id="lbl-ref-invited">الأصدقاء المدعوون</span>
-          </div>
-          <div class="referral-stat-box">
-            <span class="stat-number" id="stat-allowed-alerts">1 / 5</span>
-            <span class="stat-label" id="lbl-ref-quota">سعة التنبيهات</span>
-          </div>
-        </div>
-
-        <div class="referral-link-section">
-          <label id="lbl-ref-link-title" style="font-size: 0.8rem; font-weight: 700; color: #e2e8f0; margin-bottom: 6px; display: block;">رابط الدعوة الخاص بك:</label>
-          <div class="referral-link-input-row">
-            <input type="text" id="referral-link-input" readonly value="جاري التحميل..." class="referral-link-field">
-            <button type="button" id="btn-copy-ref-link" class="btn-copy-link">نسخ 📋</button>
-          </div>
-        </div>
-
-        <div class="invite-benefits-list">
-          <div class="benefit-item">
-            <span class="benefit-icon">✅</span>
-            <span id="lbl-benefit-1">الحد الافتراضي المجاني: <strong>1 تنبيه نشط</strong></span>
-          </div>
-          <div class="benefit-item">
-            <span class="benefit-icon">🔓</span>
-            <span id="lbl-benefit-2">لكل صديق ينضم = <strong>+1 خانة تنبيه إضافية</strong></span>
-          </div>
-          <div class="benefit-item">
-            <span class="benefit-icon">🚀</span>
-            <span id="lbl-benefit-3">يمكنك فتح حتى <strong>5 تنبيهات نشطة بالتوازي</strong></span>
-          </div>
-        </div>
-
-        <div class="modal-actions" style="margin-top: 18px;">
-          <button type="button" class="btn-cancel" id="close-invite-btn-footer">إغلاق</button>
-          <button type="button" class="btn-submit btn-share-telegram" id="btn-share-telegram">📲 مشاركة عبر تليجرام</button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- Floating Fast Alert Access Button (Mobile Scroll Shortcut) -->
+  <button id="floating-alerts-btn" class="floating-alerts-btn" title="إدارة التنبيهات">
+    <span class="fab-icon">📋</span>
+    <span class="fab-text" id="lbl-fab-text">إدارة التنبيهات</span>
+    <span class="fab-badge" id="fab-alerts-count">0</span>
+  </button>
 
   <!-- Notification Toast -->
   <div class="toast" id="toast">تم إنشاء التنبيه بنجاح!</div>

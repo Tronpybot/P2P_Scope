@@ -101,32 +101,6 @@ function registerHandlers() {
     const lang = getUserLang(chatId);
     const tr = t(lang);
 
-    // Check if user joined via a referral link
-    if (startParam && startParam.startsWith('ref_')) {
-      const referrerChatId = startParam.replace('ref_', '').trim();
-      const refResult = referralManager.processReferral(chatId, referrerChatId, {
-        firstName: msg.from.first_name,
-        username: msg.from.username,
-        language_code: msg.from.language_code
-      });
-
-      if (refResult.isNewReferral) {
-        const refLang = getUserLang(referrerChatId);
-        const refTr = t(refLang);
-
-        safeSendMessage(referrerChatId, 
-          refTr.refJoinedNotify(name, refResult.newLimit, refResult.totalReferrals), {
-          parse_mode: 'Markdown',
-          reply_markup: {
-            inline_keyboard: [
-              [{ text: refTr.btnQuickAlert, callback_data: 'cmd_quick_alerts' }],
-              [{ text: refTr.btnInviteMore, callback_data: 'cmd_invite' }]
-            ]
-          }
-        }).catch(() => {});
-      }
-    }
-
     // Set Telegram native Chat Menu Button to open Mini App
     if (webappUrl) {
       bot.setChatMenuButton({
@@ -149,16 +123,15 @@ function registerHandlers() {
 
     inlineKeyboard.push([
       { text: tr.btnMyAlerts, callback_data: 'cmd_myalerts' },
-      { text: tr.btnInviteMore, callback_data: 'cmd_invite' }
+      { text: tr.btnQuickAlert, callback_data: 'cmd_quick_alerts' }
     ]);
 
     inlineKeyboard.push([
-      { text: tr.btnQuickAlert, callback_data: 'cmd_quick_alerts' },
-      { text: tr.btnLiveRates, callback_data: 'cmd_prices' }
+      { text: tr.btnLiveRates, callback_data: 'cmd_prices' },
+      { text: tr.btnSpread, callback_data: 'cmd_spread' }
     ]);
 
     inlineKeyboard.push([
-      { text: tr.btnSpread, callback_data: 'cmd_spread' },
       { text: '🌐 Language / Langue', callback_data: 'cmd_lang' }
     ]);
 
@@ -261,7 +234,7 @@ function registerHandlers() {
         reply_markup: {
           inline_keyboard: [
             [{ text: tr.btnMyAlerts, callback_data: 'cmd_myalerts' }],
-            [{ text: tr.btnInviteMore, callback_data: 'cmd_invite' }]
+            [{ text: tr.btnQuickAlert, callback_data: 'cmd_quick_alerts' }]
           ]
         }
       });
@@ -322,7 +295,7 @@ function registerHandlers() {
         reply_markup: {
           inline_keyboard: [
             [{ text: tr.btnMyAlerts, callback_data: 'cmd_myalerts' }],
-            [{ text: tr.btnInviteMore, callback_data: 'cmd_invite' }]
+            [{ text: tr.btnQuickAlert, callback_data: 'cmd_quick_alerts' }]
           ]
         }
       });
@@ -391,7 +364,7 @@ function registerHandlers() {
       return await sendCreateAlertGuide(chatId);
     }
 
-    if (/تنبيهاتي|my alerts|mes alertes|تنبيهات|alerts/i.test(text)) {
+    if (/تنبيهاتي|إدارة التنبيهات|my alerts|manage alerts|mes alertes|gérer alertes|تنبيهات|alerts/i.test(text)) {
       return await sendUserAlerts(chatId);
     }
 
@@ -479,7 +452,7 @@ function registerHandlers() {
               reply_markup: {
                 inline_keyboard: [
                   [{ text: tr.btnMyAlerts, callback_data: 'cmd_myalerts' }],
-                  [{ text: tr.btnInviteMore, callback_data: 'cmd_invite' }]
+                  [{ text: tr.btnQuickAlert, callback_data: 'cmd_quick_alerts' }]
                 ]
               }
             });
@@ -868,22 +841,20 @@ async function sendUserAlerts(chatId) {
   bot.sendChatAction(chatId, 'typing').catch(() => {});
 
   const alerts = alertManager.getAlerts(chatId);
-  const maxAlerts = referralManager.getUserMaxAlerts(chatId);
-  const info = referralManager.getReferralInfo(chatId);
 
   if (alerts.length === 0) {
-    return bot.sendMessage(chatId, tr.noActiveAlerts(maxAlerts, info.maxAllowed), {
+    return bot.sendMessage(chatId, tr.noActiveAlerts(), {
       parse_mode: 'Markdown',
       reply_markup: {
         inline_keyboard: [
           [{ text: tr.btnQuickAlert, callback_data: 'cmd_quick_alerts' }],
-          [{ text: tr.btnInviteMore, callback_data: 'cmd_invite' }]
+          [{ text: tr.btnLiveRates, callback_data: 'cmd_prices' }]
         ]
       }
     });
   }
 
-  let text = tr.activeAlertsHeader(alerts.length, maxAlerts);
+  let text = tr.activeAlertsHeader(alerts.length);
   const keyboard = [];
 
   alerts.forEach((alt, idx) => {
@@ -913,7 +884,7 @@ async function sendUserAlerts(chatId) {
 
   keyboard.push([
     { text: tr.btnQuickAlert, callback_data: 'cmd_quick_alerts' },
-    { text: tr.btnInviteMore, callback_data: 'cmd_invite' }
+    { text: tr.btnLiveRates, callback_data: 'cmd_prices' }
   ]);
 
   bot.sendMessage(chatId, text, {
@@ -923,26 +894,23 @@ async function sendUserAlerts(chatId) {
 }
 
 /**
- * Send Referral & Invite Friends Message
+ * Send Referral & Invite Friends Message (Announces 100% Free Unlimited Alerts)
  */
 async function sendInviteMessage(chatId) {
   if (!bot) return;
 
   const lang = getUserLang(chatId);
   const tr = t(lang);
-  const info = referralManager.getReferralInfo(chatId);
-  const shareText = encodeURIComponent(tr.shareTelegramText);
-  const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(info.referralLink)}&text=${shareText}`;
-
-  const text = tr.inviteHeader(info);
+  const text = tr.inviteHeader();
 
   const inlineKeyboard = [
     [
-      { text: tr.btnShareTelegram, url: shareUrl }
+      { text: tr.btnQuickAlert, callback_data: 'cmd_quick_alerts' },
+      { text: tr.btnMyAlerts, callback_data: 'cmd_myalerts' }
     ],
     [
-      { text: tr.btnMyAlerts, callback_data: 'cmd_myalerts' },
-      { text: tr.btnLiveRates, callback_data: 'cmd_prices' }
+      { text: tr.btnLiveRates, callback_data: 'cmd_prices' },
+      { text: tr.btnSpread, callback_data: 'cmd_spread' }
     ]
   ];
 

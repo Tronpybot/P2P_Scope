@@ -33,10 +33,10 @@ let latestMarketCache = {
  * Helper to fetch aggregated market data
  */
 async function fetchAllMarkets(fiat = config.DEFAULT_FIAT, crypto = config.DEFAULT_CRYPTO) {
-  // High-speed 5-second cache to prevent exchange API throttling under heavy user load
+  // High-speed 2-second micro-cache to prevent exchange API throttling under heavy user load
   if (latestMarketCache.updatedAt && latestMarketCache.fiat === fiat && latestMarketCache.crypto === crypto) {
     const elapsed = Date.now() - new Date(latestMarketCache.updatedAt).getTime();
-    if (elapsed < 5000) {
+    if (elapsed < 2000) {
       return latestMarketCache;
     }
   }
@@ -181,19 +181,18 @@ app.patch('/api/alerts/:id/toggle', (req, res) => {
   }
 });
 
-// 6. Get Referral Info & Stats
+// 6. Referral Info & Unlimited Status (Referral system decommissioned, unlimited alerts for all)
 app.get('/api/referral', (req, res) => {
   const chatId = req.query.chatId;
-  if (!chatId) {
-    return res.status(400).json({ success: false, error: 'chatId is required' });
-  }
-  const info = referralManager.getReferralInfo(chatId);
-  const userAlerts = alertManager.getAlerts(chatId);
+  const userAlerts = chatId ? alertManager.getAlerts(chatId) : [];
   const activeAlerts = userAlerts.filter(a => a.active).length;
   res.json({
     success: true,
     data: {
-      ...info,
+      unlimited: true,
+      maxAlerts: 999,
+      maxAllowed: 999,
+      referralsCount: 0,
       activeAlerts
     }
   });
@@ -276,9 +275,12 @@ if (!process.env.VERCEL) {
  */
 function startMonitoringWorker() {
   const intervalMs = config.CHECK_INTERVAL_SECONDS * 1000;
-  console.log(`⏱️ [Monitor] Background price monitor started (every ${config.CHECK_INTERVAL_SECONDS}s)...`);
+  console.log(`⏱️ [Monitor] Background price monitor started (every ${config.CHECK_INTERVAL_SECONDS}s fast scout)...`);
 
+  let isTickRunning = false;
   const runTick = async () => {
+    if (isTickRunning) return;
+    isTickRunning = true;
     try {
       const marketData = await fetchAllMarkets(config.DEFAULT_FIAT, config.DEFAULT_CRYPTO);
       await alertManager.checkAlerts(marketData, (alert, triggerInfo) => {
@@ -286,11 +288,13 @@ function startMonitoringWorker() {
       });
     } catch (err) {
       console.error('[Monitor] Error in alert check tick:', err.message);
+    } finally {
+      isTickRunning = false;
     }
   };
 
-  // Run first check after 3 seconds
-  setTimeout(runTick, 3000);
+  // Run first check after 1 second for fast initialization
+  setTimeout(runTick, 1000);
   setInterval(runTick, intervalMs);
 }
 

@@ -72,31 +72,6 @@ function addAlert({
     throw new Error('chatId is required to set an alert');
   }
 
-  // Enforce dynamic active alerts limit per user (1 base + 1 per referral)
-  const maxLimit = referralManager.getUserMaxAlerts(chatId);
-  const userActiveAlerts = alerts.filter(a => String(a.chatId) === String(chatId) && a.active);
-  if (userActiveAlerts.length >= maxLimit) {
-    const lang = referralManager.getUserLanguage ? referralManager.getUserLanguage(chatId) : 'ar';
-    let errorMsg = '';
-    if (lang === 'fr') {
-      errorMsg = maxLimit === 1
-        ? `Vous avez atteint la limite (1 alerte active). Partagez votre lien de parrainage avec un ami pour débloquer une alerte supplémentaire gratuite ! 🎁`
-        : `Vous avez atteint votre limite actuelle (${maxLimit} alertes actives). Parrainez des amis pour en débloquer davantage ou supprimez une ancienne alerte ! 🎁`;
-    } else if (lang === 'en') {
-      errorMsg = maxLimit === 1
-        ? `You have reached the maximum limit (1 active alert). Share your referral link with a friend to unlock an extra alert for free! 🎁`
-        : `You have reached your current limit (${maxLimit} active alerts). Invite friends to unlock more or delete an old alert! 🎁`;
-    } else {
-      errorMsg = maxLimit === 1
-        ? `لقد بلغت الحد الأقصى (تنبيه نشط واحد). شارك رابط الدعوة مع صديق لفتح تنبيه إضافي مجاناً! 🎁`
-        : `لقد بلغت الحد الأقصى الحالي (${maxLimit} تنبيهات نشطة). شارك رابط الدعوة مع أصدقائك لفتح المزيد أو احذف تنبيهاً قديماً! 🎁`;
-    }
-    const err = new Error(errorMsg);
-    err.code = 'LIMIT_EXCEEDED';
-    err.currentLimit = maxLimit;
-    throw err;
-  }
-
   // Validate condition & prices
   if (condition === 'RANGE') {
     if (minPrice == null || maxPrice == null || isNaN(minPrice) || isNaN(maxPrice)) {
@@ -208,14 +183,6 @@ async function checkAlerts(marketData, onTrigger) {
       continue;
     }
 
-    // Check cooldown
-    if (alert.lastTriggeredAt) {
-      const elapsed = now - new Date(alert.lastTriggeredAt).getTime();
-      if (elapsed < cooldownMs) {
-        continue;
-      }
-    }
-
     // Determine relevant exchanges to check
     const exchangesToCheck = alert.exchange === 'all' 
       ? ['binance', 'bybit'] 
@@ -305,9 +272,26 @@ async function checkAlerts(marketData, onTrigger) {
         }
       }
 
-      if (isTriggered) {
+      if (isTriggered && matchedAd) {
+        // Smart ad-level deduplication:
+        // Trigger instantly for new ad or improved price.
+        // Only throttle if it's the exact same ad without a better price.
+        const isSameAd = alert.lastTriggeredAdvId === matchedAd.advId;
+        const isBetterPrice = isBuy
+          ? (matchedPrice < (alert.lastTriggeredPrice != null ? alert.lastTriggeredPrice : Infinity))
+          : (matchedPrice > (alert.lastTriggeredPrice != null ? alert.lastTriggeredPrice : 0));
+
+        if (isSameAd && !isBetterPrice && alert.lastTriggeredAt) {
+          const elapsed = now - new Date(alert.lastTriggeredAt).getTime();
+          if (elapsed < cooldownMs) {
+            continue; // Skip notification only for identical repeating ad
+          }
+        }
+
         alert.triggerCount = (alert.triggerCount || 0) + 1;
         alert.lastTriggeredAt = new Date().toISOString();
+        alert.lastTriggeredAdvId = matchedAd.advId;
+        alert.lastTriggeredPrice = matchedPrice;
 
         let isCompleted = false;
         if (alert.maxTriggers > 0 && alert.triggerCount >= alert.maxTriggers) {

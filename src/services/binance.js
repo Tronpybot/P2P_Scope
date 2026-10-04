@@ -4,11 +4,10 @@
 
 const config = require('../config');
 
-const CACHE_TTL_MS = 6000;
-let cache = {
-  buy: { timestamp: 0, data: null },
-  sell: { timestamp: 0, data: null }
-};
+const CACHE_TTL_MS = 2000;
+const cache = {};
+const inFlightRequests = new Map();
+let backoffUntil = 0;
 
 const PAYMENT_LABELS = {
   AlgerieBaridimob: 'BaridiMob',
@@ -40,19 +39,35 @@ function formatPaymentMethod(identifier) {
 async function fetchBinanceP2P(fiat = 'DZD', asset = 'USDT', tradeType = 'BUY', rows = 10) {
   const cacheKey = `${fiat}_${asset}_${tradeType}`;
   const now = Date.now();
+
+  // Micro-cache check
   if (cache[cacheKey] && now - cache[cacheKey].timestamp < CACHE_TTL_MS) {
     return cache[cacheKey].data;
   }
 
-  const url = 'https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search';
-  const payload = {
-    asset,
-    fiat,
-    merchantCheck: false,
-    page: 1,
-    rows: Math.max(rows, 20),
-    tradeType // 'BUY' or 'SELL'
-  };
+  // Single-flight deduplication: reuse active in-flight fetch promise
+  if (inFlightRequests.has(cacheKey)) {
+    return inFlightRequests.get(cacheKey);
+  }
+
+  // Adaptive rate-limit backoff guard
+  if (now < backoffUntil) {
+    if (cache[cacheKey]?.data) {
+      return { ...cache[cacheKey].data, isStale: true };
+    }
+  }
+
+  const fetchPromise = (async () => {
+    const url = 'https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search';
+    const scoutDepth = config.SCOUT_PAGE_SIZE || 30;
+    const payload = {
+      asset,
+      fiat,
+      merchantCheck: false,
+      page: 1,
+      rows: Math.max(rows, scoutDepth),
+      tradeType // 'BUY' or 'SELL'
+    };
 
   try {
     const res = await fetch(url, {
@@ -141,11 +156,24 @@ async function fetchBinanceP2P(fiat = 'DZD', asset = 'USDT', tradeType = 'BUY', 
     cache[cacheKey] = { timestamp: now, data: result };
     return result;
   } catch (err) {
-    console.error(`[Binance Service] Error fetching ${tradeType} for ${asset}/${fiat}:`, err.message);
+    if (err.message && (err.message.includes('429') || err.message.includes('403'))) {
+      backoffUntil = Date.now() + 10000; // 10s cooldown on rate limit
+      console.warn(`[Binance Service] Rate limit encountered, backing off for 10s: ${err.message}`);
+    } else {
+      console.error(`[Binance Service] Error fetching ${tradeType} for ${asset}/${fiat}:`, err.message);
+    }
     if (cache[cacheKey]?.data) {
       return { ...cache[cacheKey].data, isStale: true };
     }
     throw err;
+  }
+  })();
+
+  inFlightRequests.set(cacheKey, fetchPromise);
+  try {
+    return await fetchPromise;
+  } finally {
+    inFlightRequests.delete(cacheKey);
   }
 }
 

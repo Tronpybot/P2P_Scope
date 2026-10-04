@@ -9,14 +9,15 @@ const { fetchBybitP2P } = require('./bybit');
 const config = require('../config');
 
 const offersCache = new Map();
-const CACHE_TTL_MS = 5000; // 5 seconds high-speed TTL cache
+const CACHE_TTL_MS = 2000; // 2 seconds high-speed TTL cache
+const previousTopOfferKeys = new Set();
 
 /**
  * Fetch and sort all available offers
  * @param {string} fiat E.g. 'DZD'
  * @param {string} crypto E.g. 'USDT'
  * @param {'BUY'|'SELL'} tradeType 'BUY' = user buying crypto, 'SELL' = user selling crypto
- * @param {string} exchangeFilter 'all' | 'binance' | 'bybit'
+ * @param {string} exchangeFilter 'all' | 'binance' | 'bybit' | 'redotpay'
  * @param {string} paymentFilter 'all' | 'baridimob' | 'ccp' | etc.
  */
 async function getAvailableOffers(fiat = 'DZD', crypto = 'USDT', tradeType = 'BUY', exchangeFilter = 'all', paymentFilter = 'all') {
@@ -27,13 +28,14 @@ async function getAvailableOffers(fiat = 'DZD', crypto = 'USDT', tradeType = 'BU
   }
 
   const promises = [];
+  const scoutDepth = config.SCOUT_PAGE_SIZE || 30;
 
   const shouldFetchBinance = exchangeFilter === 'all' || exchangeFilter === 'binance';
   const shouldFetchBybit = exchangeFilter === 'all' || exchangeFilter === 'bybit';
 
   if (shouldFetchBinance) {
     promises.push(
-      fetchBinanceP2P(fiat, crypto, tradeType, 20)
+      fetchBinanceP2P(fiat, crypto, tradeType, scoutDepth)
         .then(res => (res.ads || []).map(ad => ({
           ...ad,
           exchange: 'binance',
@@ -51,7 +53,7 @@ async function getAvailableOffers(fiat = 'DZD', crypto = 'USDT', tradeType = 'BU
 
   if (shouldFetchBybit) {
     promises.push(
-      fetchBybitP2P(fiat, crypto, tradeType, 20)
+      fetchBybitP2P(fiat, crypto, tradeType, scoutDepth)
         .then(res => (res.ads || []).map(ad => ({
           ...ad,
           exchange: 'bybit',
@@ -97,12 +99,25 @@ async function getAvailableOffers(fiat = 'DZD', crypto = 'USDT', tradeType = 'BU
     allOffers.sort((a, b) => b.price - a.price);
   }
 
-  // Attach rank position
-  allOffers = allOffers.map((ad, idx) => ({
-    ...ad,
-    rank: idx + 1,
-    isCheapest: idx === 0
-  }));
+  // Attach rank position and newly spotted tag
+  allOffers = allOffers.map((ad, idx) => {
+    const key = `${ad.exchange}_${ad.advId}_${ad.price}`;
+    const isNew = previousTopOfferKeys.size > 0 && !previousTopOfferKeys.has(key);
+    return {
+      ...ad,
+      rank: idx + 1,
+      isCheapest: idx === 0,
+      isNewlySpotted: isNew
+    };
+  });
+
+  // Maintain recently seen offer keys for instant spot highlight
+  allOffers.slice(0, 20).forEach(ad => {
+    previousTopOfferKeys.add(`${ad.exchange}_${ad.advId}_${ad.price}`);
+  });
+  if (previousTopOfferKeys.size > 200) {
+    previousTopOfferKeys.clear();
+  }
 
   const result = {
     fiat,

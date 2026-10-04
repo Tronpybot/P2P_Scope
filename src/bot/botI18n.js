@@ -10,22 +10,19 @@ const translations = {
     chooseLang: '🌐 *اختر لغة البوت المفضلة | Choose Bot Language | Choisissez la langue :*',
 
     // Main persistent keyboard buttons
-    kbMyAlerts: '📋 تنبيهاتي (My Alerts) 🔔',
-    kbInvite: '🎁 دعوة صديق (+1 تنبيه) 🚀',
+    kbMyAlerts: '📋 إدارة التنبيهات 🔔',
+    kbNewAlert: '➕ ضبط تنبيه جديد 🎯',
     kbBuyOffers: '🔥 عروض الشراء (Buy)',
     kbSellOffers: '💰 عروض البيع (Sell)',
     kbLiveRates: '⚡ أسعار الصرف (Rates)',
-    kbNewAlert: '🔔 ضبط تنبيه جديد',
     kbChangeLang: '🌐 تغيير اللغة (Language)',
     kbMiniApp: '📱 فتح التطبيق المصغر | Mini App 🚀',
 
     // Inline buttons
-    btnQuickAlert: '🔔 ضبط تنبيه جديد',
-    btnMyAlerts: '📋 تنبيهاتي النشطة',
+    btnQuickAlert: '🔔 ضبط تنبيه جديد (غير محدود)',
+    btnMyAlerts: '📋 إدارة تنبيهاتي النشطة',
     btnLiveRates: '⚡ أسعار الصرف الحية',
     btnSpread: '📈 تحليل الفروقات',
-    btnInviteMore: '🎁 دعوة المزيد من الأصدقاء',
-    btnShareTelegram: '📲 مشاركة الرابط مع صديق عبر تليجرام 🚀',
     btnRefreshBuy: '🔄 تحديث عروض الشراء',
     btnRefreshSell: '🔄 تحديث عروض البيع',
     btnViewSell: '💰 عرض عروض البيع',
@@ -38,7 +35,7 @@ const translations = {
 
     // Welcome message
     welcomeTitle: (name) => `👋 *أهلاً بك يا ${name} في منظار P2P Scope!* 🇩🇿⚡`,
-    welcomeSub: `منصتك الفورية لمتابعة وتداول **USDT مقابل الدينار الجزائري (DZD)** عبر **Binance** و **Bybit** في الوقت الفعلي!`,
+    welcomeSub: `منصتك الفورية لمتابعة وتداول **USDT مقابل الدينار الجزائري (DZD)** عبر **Binance** و **Bybit** في الوقت الفعلي مع **تنبيهات فورية غير محدودة ومجانية 100%**! ♾️`,
     welcomeModeInfo: `🔄 *يعمل البوت والتطبيق بالتوازي وبشكل متكامل:*
 • 💬 *في الدردشة مباشرة:* اضغط على الأزرار أدناه لعرض أرخص العروض بروابط تداول مباشرة 1-Click، معرفة الأسعار، أو ضبط التنبيهات.
 • 📱 *أو عبر التطبيق المصغر (Mini App):* اضغط على زر فتح التطبيق لتجربة بصرية كاملة وسلسة.
@@ -46,25 +43,13 @@ const translations = {
 👇 *اختر ما تريد الآن من الأزرار التفاعلية بالأسفل:*`,
     quickMenuTip: '👇 القائمة السريعة متوفرة دائماً بأسفل الشاشة:',
 
-    // Referral messages
-    refJoinedNotify: (name, newLimit, total) => 
-      `🎉 *مبروك! انضم صديق جديد عبر رابط الدعوة الخاص بك!* 🎁\n\n` +
-      `👤 *الصديق:* ${name}\n` +
-      `🔓 *تمت ترقية حسابك بنجاح!* أصبح بإمكانك تفعيل حتى *${newLimit} تنبيهات نشطة* بالتوازي.\n` +
-      `📊 إجمالي أصدقائك المدعوين: *${total}*.\n\n` +
-      `⚡ شكراً لمشاركتك P2P Scope!`,
-
-    inviteHeader: (info) =>
-      `🎁 *نظام دعوة الأصدقاء وفتح خانات التنبيه:* 🚀\n\n` +
-      `• الحد الافتراضي المجاني: *${info.baseAlerts} تنبيه نشط*.\n` +
-      `• لكل صديق ينضم عبر رابطك: *+1 تنبيه إضافي مجاناً!* 🔓\n\n` +
-      `📊 *إحصائياتك الحالية:*\n` +
-      `• الأصدقاء المدعوون: *${info.referralsCount}* صديق\n` +
-      `• سعة التنبيهات المتاحة لك: *${info.maxAlerts} / ${info.maxAllowed} تنبيهات*\n\n` +
-      `🔗 *رابط الدعوة الخاص بك:*\n` +
-      `\`${info.referralLink}\`\n\n` +
-      `_اضغط على الزر بالأسفل لمشاركة الرابط مع أصدقائك لفتح خانات تنبيه جديدة فوراً!_`,
-    shareTelegramText: 'بوت وتطبيق P2P Scope لمراقبة أسعار USDT في الجزائر مع تنبيهات فورية مجاناً! 🇩🇿⚡',
+    // Alerts info
+    inviteHeader: () =>
+      `🎉 *تنبيهات P2P Scope أصبحت غير محدودة ومجانية 100% للجميع!* ♾️🚀\n\n` +
+      `• لا حاجة لدعوة أصدقاء أو شروط معقدة — يمكنك تفعيل وضبط أي عدد تريده من التنبيهات مجاناً!\n` +
+      `• رصد فوري للصفقات الجديدة والأسعار المتوافقة مع إشعارات مباشرة على تيليجرام.\n\n` +
+      `👇 اضغط بالأسفل لضبط تنبيه جديد أو إدارة تنبيهاتك الحالية:`,
+    shareTelegramText: 'بوت وتطبيق P2P Scope لمراقبة أسعار USDT في الجزائر مع تنبيهات فورية مجانية وغير محدودة! 🇩🇿⚡',
 
     // Offers
     offersChecking: (isBuy) => `🔄 _جاري فحص وتحديث أفضل عروض الـ ${isBuy ? 'شراء' : 'بيع'} من Binance و Bybit..._`,
@@ -143,19 +128,17 @@ const translations = {
         `• *تكرار الإشعار:* *${trigText}*\n` +
         `• *المعرف:* \`${alert.id}\``;
     },
-    alertLimitExceeded: (maxLimit) => maxLimit === 1
-      ? `لقد بلغت الحد الأقصى (تنبيه نشط واحد). شارك رابط الدعوة مع صديق لفتح تنبيه إضافي مجاناً! 🎁`
-      : `لقد بلغت الحد الأقصى الحالي (${maxLimit} تنبيهات نشطة). شارك رابط الدعوة مع أصدقائك لفتح المزيد أو احذف تنبيهاً قديماً! 🎁`,
+    alertLimitExceeded: () => `تنبيهاتك غير محدودة ومجانية 100%! ♾️ يمكنك ضبط أي عدد من التنبيهات.`,
     invalidPrice: '❌ سعر غير صالح. يرجى إدخال رقم صحيح مثل `244.5`.',
     invalidRange: '❌ نطاق غير صالح. يجب أن يكون السعر الأدنى أقل من السعر الأقصى.',
     rangeGuide: `⚠️ *طريقة ضبط تنبيه لنطاق سعري:*\n\nالصيغة: \`/range <منصة> <BUY|SELL> <أدنى_سعر> <أعلى_سعر> [كمية] [تكرار]\`\n\n*مثال:*\n• \`/range binance BUY 242.0 245.0 100 1\``,
     alertDeleted: (id) => `🗑️ تم حذف التنبيه \`${id}\` بنجاح.`,
     alertNotFound: '❌ لم يتم العثور على التنبيه أو أنه محذوف مسبقاً.',
-    noActiveAlerts: (max, maxAllowed) =>
+    noActiveAlerts: () =>
       `📭 *ليس لديك أي تنبيهات نشطة حالياً.*\n` +
-      `📊 سعة التنبيهات المتاحة لك: *${max} / ${maxAllowed}*\n\n` +
-      `يمكنك ضبط أول تنبيه لك الآن، أو دعوة أصدقاء لفتح خانات تنبيه إضافية:`,
-    activeAlertsHeader: (count, max) => `📋 *قائمة تنبيهاتك النشطة (${count} / ${max}):*\n\n`,
+      `📊 سعة التنبيهات: *غير محدودة ومجانية 100% ♾️*\n\n` +
+      `اضغط على الزر بالأسفل لضبط تنبيهك الأول واقتناص أفضل الأسعار فوراً:`,
+    activeAlertsHeader: (count) => `📋 *قائمة تنبيهاتك النشطة (${count} تنبيه • سعة غير محدودة ♾️):*\n\n`,
     alertStatusActive: '🟢 نشط',
     alertStatusPaused: '⚪ متوقف',
     lastTriggeredLabel: 'آخر إشعار:',
@@ -192,15 +175,14 @@ const translations = {
 • \`/offers\` - عرض أفضل 5 عروض P2P مع روابط التداول المباشرة
 • \`/prices\` - أسعار الصرف الحية والفوارق على Binance و Bybit و RedotPay
 • \`/spread\` - تحليل الفروقات واستراتيجيات المراجحة
-• \`/alert <منصة> <BUY|SELL> <سعر> [كمية] [تكرار]\` - تنبيه لسعر وكمية
+• \`/alert <منصة> <BUY|SELL> <سعر> [كمية] [تكرار]\` - تنبيه لسعر وكمية (تنبيهات غير محدودة ♾️)
   _مثال:_ \`/alert binance BUY 244.0 100 1\`
 • \`/range <منصة> <BUY|SELL> <أدنى> <أعلى> [كمية] [تكرار]\` - تنبيه لنطاق سعري
   _مثال:_ \`/range bybit BUY 242 245 200 1\`
 • \`/myalerts\` - استعراض وحذف تنبيهاتك النشطة
-• \`/invite\` - رابط ونظام دعوة الأصدقاء لفتح تنبيهات إضافية
 • \`/lang\` - تغيير لغة البوت (العربية / Français / English)
 
-💡 يمكنك دائماً فتح التطبيق المصغر للشاشة المرئية الكاملة!`
+💡 يمكنك دائماً فتح التطبيق المصغر للشاشة المرئية الكاملة وإدارة التنبيهات بسهولة!`
   },
 
   fr: {
@@ -209,22 +191,19 @@ const translations = {
     chooseLang: '🌐 *Choisissez votre langue préférée | Select your language | اختر لغتك :*',
 
     // Main persistent keyboard buttons
-    kbMyAlerts: '📋 Mes Alertes 🔔',
-    kbInvite: '🎁 Parrainer un ami (+1) 🚀',
+    kbMyAlerts: '📋 Gérer Alertes 🔔',
+    kbNewAlert: '➕ Définir une Alerte 🎯',
     kbBuyOffers: '🔥 Offres d\'Achat (Buy)',
     kbSellOffers: '💰 Offres de Vente (Sell)',
     kbLiveRates: '⚡ Taux de Change (Rates)',
-    kbNewAlert: '🔔 Définir une Alerte',
     kbChangeLang: '🌐 Changer de langue (Lang)',
     kbMiniApp: '📱 Ouvrir la Mini App 🚀',
 
     // Inline buttons
-    btnQuickAlert: '🔔 Définir une Alerte',
-    btnMyAlerts: '📋 Mes Alertes Actives',
+    btnQuickAlert: '🔔 Définir une Alerte (Illimitée)',
+    btnMyAlerts: '📋 Gérer mes Alertes',
     btnLiveRates: '⚡ Taux en Direct',
     btnSpread: '📈 Analyse des Écarts',
-    btnInviteMore: '🎁 Inviter plus d\'amis',
-    btnShareTelegram: '📲 Partager le lien sur Telegram 🚀',
     btnRefreshBuy: '🔄 Actualiser Achats',
     btnRefreshSell: '🔄 Actualiser Ventes',
     btnViewSell: '💰 Voir Offres Vente',
@@ -237,7 +216,7 @@ const translations = {
 
     // Welcome message
     welcomeTitle: (name) => `👋 *Bienvenue ${name} sur P2P Scope !* 🇩🇿⚡`,
-    welcomeSub: `Votre plateforme instantanée pour suivre et trader **USDT contre Dinar Algérien (DZD)** sur **Binance** et **Bybit** en temps réel !`,
+    welcomeSub: `Votre plateforme instantanée pour suivre et trader **USDT contre Dinar Algérien (DZD)** sur **Binance** et **Bybit** en temps réel avec **alertes instantanées gratuites et illimitées 100%** ! ♾️`,
     welcomeModeInfo: `🔄 *Le Bot et la Mini App fonctionnent en parallèle :*
 • 💬 *Directement sur le chat :* Utilisez les boutons ci-dessous pour voir les meilleures offres avec liens de trade directs en 1-Clic, les taux, ou créer des alertes.
 • 📱 *Via la Mini App :* Cliquez sur "Ouvrir la Mini App" pour une expérience visuelle complète.
@@ -245,25 +224,13 @@ const translations = {
 👇 *Choisissez une option ci-dessous :*`,
     quickMenuTip: '👇 Le menu rapide est toujours disponible en bas :',
 
-    // Referral messages
-    refJoinedNotify: (name, newLimit, total) =>
-      `🎉 *Félicitations ! Un nouvel ami a rejoint via votre lien de parrainage !* 🎁\n\n` +
-      `👤 *Ami :* ${name}\n` +
-      `🔓 *Votre compte a été surclassé !* Vous pouvez maintenant activer jusqu'à *${newLimit} alertes actives* en parallèle.\n` +
-      `📊 Total d'amis parrainés : *${total}*.\n\n` +
-      `⚡ Merci de partager P2P Scope !`,
-
-    inviteHeader: (info) =>
-      `🎁 *Système de Parrainage & Déblocage d'Alertes :* 🚀\n\n` +
-      `• Limite de base gratuite : *${info.baseAlerts} alerte active*.\n` +
-      `• Pour chaque ami parrainé : *+1 alerte supplémentaire gratuite !* 🔓\n\n` +
-      `📊 *Vos Statistiques :*\n` +
-      `• Amis invités : *${info.referralsCount}* ami(s)\n` +
-      `• Capacité d'alertes : *${info.maxAlerts} / ${info.maxAllowed} alertes*\n\n` +
-      `🔗 *Votre Lien d'Invitation :*\n` +
-      `\`${info.referralLink}\`\n\n` +
-      `_Cliquez sur le bouton ci-dessous pour partager votre lien et débloquer plus d'alertes !_`,
-    shareTelegramText: 'Découvrez P2P Scope : Taux USDT/DZD en direct et alertes de prix gratuites en Algérie ! 🇩🇿⚡',
+    // Alerts info
+    inviteHeader: () =>
+      `🎉 *Les alertes P2P Scope sont désormais 100% gratuites et illimitées pour tous !* ♾️🚀\n\n` +
+      `• Aucune invitation requise — définissez autant d'alertes actives que vous voulez gratuitement !\n` +
+      `• Détection ultra-rapide des nouvelles offres et notifications directes sur Telegram.\n\n` +
+      `👇 Cliquez ci-dessous pour créer une alerte ou gérer vos alertes :`,
+    shareTelegramText: 'Découvrez P2P Scope : Taux USDT/DZD en direct et alertes illimitées gratuites en Algérie ! 🇩🇿⚡',
 
     // Offers
     offersChecking: (isBuy) => `🔄 _Recherche des meilleures offres de ${isBuy ? 'achat' : 'vente'} sur Binance & Bybit..._`,
@@ -342,19 +309,17 @@ const translations = {
         `• *Fréquence :* *${trigText}*\n` +
         `• *ID Alerte :* \`${alert.id}\``;
     },
-    alertLimitExceeded: (maxLimit) => maxLimit === 1
-      ? `Vous avez atteint la limite (1 alerte active). Partagez votre lien de parrainage avec un ami pour débloquer une alerte supplémentaire gratuite ! 🎁`
-      : `Vous avez atteint votre limite actuelle (${maxLimit} alertes actives). Parrainez des amis pour en débloquer davantage ou supprimez une ancienne alerte ! 🎁`,
+    alertLimitExceeded: () => `Vos alertes sont 100% gratuites et illimitées ! ♾️`,
     invalidPrice: '❌ Prix invalide. Veuillez entrer un nombre valide comme `244.5`.',
     invalidRange: '❌ Fourchette invalide. Le prix minimum doit être inférieur au prix maximum.',
     rangeGuide: `⚠️ *Comment définir une alerte par fourchette :*\n\nSyntaxe : \`/range <plateforme> <BUY|SELL> <prix_min> <prix_max> [quantité] [déclenchements]\`\n\n*Exemple :*\n• \`/range binance BUY 242.0 245.0 100 1\``,
     alertDeleted: (id) => `🗑️ Alerte \`${id}\` supprimée avec succès.`,
     alertNotFound: '❌ Alerte introuvable ou déjà supprimée.',
-    noActiveAlerts: (max, maxAllowed) =>
+    noActiveAlerts: () =>
       `📭 *Vous n'avez aucune alerte active pour le moment.*\n` +
-      `📊 Capacité d'alertes : *${max} / ${maxAllowed}*\n\n` +
-      `Configurez votre première alerte ou invitez des amis pour débloquer des emplacements supplémentaires :`,
-    activeAlertsHeader: (count, max) => `📋 *Vos Alertes Actives (${count} / ${max}) :*\n\n`,
+      `📊 Capacité d'alertes : *Illimitée et gratuite 100% ♾️*\n\n` +
+      `Configurez votre première alerte pour saisir les meilleures opportunités :`,
+    activeAlertsHeader: (count) => `📋 *Vos Alertes Actives (${count} alerte(s) • Capacité Illimitée ♾️) :*\n\n`,
     alertStatusActive: '🟢 Active',
     alertStatusPaused: '⚪ En pause',
     lastTriggeredLabel: 'Dernier déclenchement :',
@@ -391,15 +356,14 @@ const translations = {
 • \`/offers\` - Top 5 des offres P2P avec liens de trading directs
 • \`/prices\` - Taux de change en direct et spreads sur Binance, Bybit et RedotPay
 • \`/spread\` - Analyse des écarts et stratégies d'arbitrage
-• \`/alert <plateforme> <BUY|SELL> <prix> [quantité] [déclenchements]\` - Alerte sur prix fixe
+• \`/alert <plateforme> <BUY|SELL> <prix> [quantité] [déclenchements]\` - Alerte sur prix fixe (Illimitée ♾️)
   _Exemple :_ \`/alert binance BUY 244.0 100 1\`
 • \`/range <plateforme> <BUY|SELL> <min> <max> [quantité] [déclenchements]\` - Alerte par fourchette
   _Exemple :_ \`/range bybit BUY 242 245 200 1\`
 • \`/myalerts\` - Afficher et supprimer vos alertes actives
-• \`/invite\` - Lien et statistiques de parrainage pour débloquer des alertes
 • \`/lang\` - Changer la langue du bot (العربية / Français / English)
 
-💡 Vous pouvez toujours ouvrir la Mini App pour l'interface graphique complète !`
+💡 Vous pouvez toujours ouvrir la Mini App pour l'interface graphique complète et gérer vos alertes !`
   },
 
   en: {
@@ -408,22 +372,19 @@ const translations = {
     chooseLang: '🌐 *Choose your preferred bot language | اختر لغتك | Choisissez la langue :*',
 
     // Main persistent keyboard buttons
-    kbMyAlerts: '📋 My Alerts 🔔',
-    kbInvite: '🎁 Invite Friend (+1) 🚀',
+    kbMyAlerts: '📋 Manage Alerts 🔔',
+    kbNewAlert: '➕ Set New Alert 🎯',
     kbBuyOffers: '🔥 Buy Offers',
     kbSellOffers: '💰 Sell Offers',
     kbLiveRates: '⚡ Live Rates',
-    kbNewAlert: '🔔 Set Price Alert',
     kbChangeLang: '🌐 Change Language',
     kbMiniApp: '📱 Open Mini App 🚀',
 
     // Inline buttons
-    btnQuickAlert: '🔔 Set Price Alert',
-    btnMyAlerts: '📋 Active Alerts',
+    btnQuickAlert: '🔔 Set Price Alert (Unlimited)',
+    btnMyAlerts: '📋 Manage Active Alerts',
     btnLiveRates: '⚡ Live Rates',
     btnSpread: '📈 Spread Analysis',
-    btnInviteMore: '🎁 Invite More Friends',
-    btnShareTelegram: '📲 Share Referral on Telegram 🚀',
     btnRefreshBuy: '🔄 Refresh Buy Offers',
     btnRefreshSell: '🔄 Refresh Sell Offers',
     btnViewSell: '💰 View Sell Offers',
@@ -436,7 +397,7 @@ const translations = {
 
     // Welcome message
     welcomeTitle: (name) => `👋 *Welcome ${name} to P2P Scope!* 🇩🇿⚡`,
-    welcomeSub: `Your real-time platform to monitor and trade **USDT against Algerian Dinar (DZD)** across **Binance** & **Bybit**!`,
+    welcomeSub: `Your real-time platform to monitor and trade **USDT against Algerian Dinar (DZD)** across **Binance** & **Bybit** with **100% free & unlimited alerts**! ♾️`,
     welcomeModeInfo: `🔄 *Bot & Mini App run seamlessly together:*
 • 💬 *Directly in Chat:* Tap the buttons below to see top offers with 1-click trade links, live rates, or set price alerts.
 • 📱 *Via the Mini App:* Tap "Open Mini App" for the complete visual trading terminal.
@@ -444,25 +405,13 @@ const translations = {
 👇 *Choose an option from the menu below:*`,
     quickMenuTip: '👇 Quick menu is always available at the bottom:',
 
-    // Referral messages
-    refJoinedNotify: (name, newLimit, total) =>
-      `🎉 *Congratulations! A friend joined using your referral link!* 🎁\n\n` +
-      `👤 *Friend:* ${name}\n` +
-      `🔓 *Account upgraded!* You can now run up to *${newLimit} active alerts* simultaneously.\n` +
-      `📊 Total friends invited: *${total}*.\n\n` +
-      `⚡ Thank you for sharing P2P Scope!`,
-
-    inviteHeader: (info) =>
-      `🎁 *Friend Referral & Alert Unlock System:* 🚀\n\n` +
-      `• Base free limit: *${info.baseAlerts} active alert*.\n` +
-      `• For each referred friend: *+1 extra active alert slot free!* 🔓\n\n` +
-      `📊 *Your Current Stats:*\n` +
-      `• Friends Invited: *${info.referralsCount}* friend(s)\n` +
-      `• Alert Capacity: *${info.maxAlerts} / ${info.maxAllowed} alerts*\n\n` +
-      `🔗 *Your Personal Referral Link:*\n` +
-      `\`${info.referralLink}\`\n\n` +
-      `_Tap the button below to share your link and unlock more alerts instantly!_`,
-    shareTelegramText: 'Check out P2P Scope: Live USDT/DZD prices, cheapest offers & instant price alerts in Algeria! 🇩🇿⚡',
+    // Alerts info
+    inviteHeader: () =>
+      `🎉 *P2P Scope alerts are now 100% free and unlimited for everyone!* ♾️🚀\n\n` +
+      `• No invites or restrictions required — set as many alerts as you want for free!\n` +
+      `• Instant deal scouting and Telegram push notifications.\n\n` +
+      `👇 Tap below to set a new alert or manage your active alerts:`,
+    shareTelegramText: 'Check out P2P Scope: Live USDT/DZD prices, cheapest offers & free unlimited alerts in Algeria! 🇩🇿⚡',
 
     // Offers
     offersChecking: (isBuy) => `🔄 _Fetching best ${isBuy ? 'buy' : 'sell'} offers from Binance & Bybit..._`,
@@ -541,19 +490,17 @@ const translations = {
         `• *Frequency:* *${trigText}*\n` +
         `• *Alert ID:* \`${alert.id}\``;
     },
-    alertLimitExceeded: (maxLimit) => maxLimit === 1
-      ? `You have reached the maximum limit (1 active alert). Share your referral link with a friend to unlock an extra alert for free! 🎁`
-      : `You have reached your current limit (${maxLimit} active alerts). Invite friends to unlock more or delete an old alert! 🎁`,
+    alertLimitExceeded: () => `Your alerts are 100% free and unlimited! ♾️ Set as many alerts as you want.`,
     invalidPrice: '❌ Invalid price. Please enter a valid number such as `244.5`.',
     invalidRange: '❌ Invalid range. Minimum price must be less than maximum price.',
     rangeGuide: `⚠️ *How to set a price range alert:*\n\nFormat: \`/range <exchange> <BUY|SELL> <min_price> <max_price> [quantity] [triggers]\`\n\n*Example:*\n• \`/range binance BUY 242.0 245.0 100 1\``,
     alertDeleted: (id) => `🗑️ Alert \`${id}\` deleted successfully.`,
     alertNotFound: '❌ Alert not found or already deleted.',
-    noActiveAlerts: (max, maxAllowed) =>
+    noActiveAlerts: () =>
       `📭 *You do not have any active alerts right now.*\n` +
-      `📊 Available alert capacity: *${max} / ${maxAllowed}*\n\n` +
-      `Set your first alert now or invite friends to unlock additional slots:`,
-    activeAlertsHeader: (count, max) => `📋 *Your Active Alerts (${count} / ${max}):*\n\n`,
+      `📊 Alert Capacity: *100% Free & Unlimited ♾️*\n\n` +
+      `Set your first alert below to catch the best offers instantly:`,
+    activeAlertsHeader: (count) => `📋 *Your Active Alerts (${count} alert(s) • Unlimited ♾️):*\n\n`,
     alertStatusActive: '🟢 Active',
     alertStatusPaused: '⚪ Paused',
     lastTriggeredLabel: 'Last triggered:',
@@ -590,15 +537,14 @@ const translations = {
 • \`/offers\` - Top 5 P2P offers with direct trade links
 • \`/prices\` - Live market rates & spreads on Binance, Bybit & RedotPay
 • \`/spread\` - Spread analysis & arbitrage opportunities
-• \`/alert <exchange> <BUY|SELL> <price> [quantity] [triggers]\` - Fixed price & quantity alert
+• \`/alert <exchange> <BUY|SELL> <price> [quantity] [triggers]\` - Fixed price & quantity alert (Unlimited ♾️)
   _Example:_ \`/alert binance BUY 244.0 100 1\`
 • \`/range <exchange> <BUY|SELL> <min> <max> [quantity] [triggers]\` - Price range alert
   _Example:_ \`/range bybit BUY 242 245 200 1\`
 • \`/myalerts\` - View and delete your active alerts
-• \`/invite\` - Friend referral link to unlock more alerts
 • \`/lang\` - Switch bot language (العربية / Français / English)
 
-💡 You can always open the Mini App for full visual charts and filters!`
+💡 You can always open the Mini App for full visual charts, filters and alert management!`
   }
 };
 
@@ -617,7 +563,7 @@ function getMainReplyKeyboard(lang = 'ar', webappUrl = null) {
   const keyboard = [
     [
       { text: tr.kbMyAlerts },
-      { text: tr.kbInvite }
+      { text: tr.kbNewAlert }
     ],
     [
       { text: tr.kbBuyOffers },
@@ -625,9 +571,6 @@ function getMainReplyKeyboard(lang = 'ar', webappUrl = null) {
     ],
     [
       { text: tr.kbLiveRates },
-      { text: tr.kbNewAlert }
-    ],
-    [
       { text: tr.kbChangeLang }
     ]
   ];

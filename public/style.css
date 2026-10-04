@@ -1589,124 +1589,305 @@ select.form-select:focus {
   }
 }
 
-/* Invite & Referral Features */
-.btn-top-invite {
+/* Front Alert Action Hub & Prominent Hero Buttons */
+.hero-actions-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.prominent-alert-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  color: #fbbf24;
-  padding: 6px 10px;
-  border-radius: var(--radius-full);
-  font-size: 0.78rem;
+  gap: 6px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
 }
 
-.btn-top-invite:hover {
-  background: rgba(245, 158, 11, 0.22);
+.prominent-alert-btn:hover {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
   transform: translateY(-1px);
 }
 
-.referral-stats-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 16px;
+.prominent-alert-btn:active {
+  transform: scale(0.97);
 }
 
-.referral-stat-box {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 12px 10px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.referral-stat-box .stat-number {
-  font-size: 1.3rem;
-  font-weight: 900;
-  font-family: var(--font-mono);
-  color: #10b981;
-}
-
-.referral-stat-box .stat-label {
-  font-size: 0.72rem;
-  color: var(--text-dim);
-  font-weight: 600;
-}
-
-.referral-link-section {
-  background: rgba(16, 185, 129, 0.06);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  border-radius: 12px;
-  padding: 12px;
-  margin-bottom: 16px;
-}
-
-.referral-link-input-row {
-  display: flex;
-  gap: 8px;
-}
-
-.referral-link-field {
-  flex: 1;
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #38bdf8;
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  direction: ltr;
-  text-align: left;
-}
-
-.btn-copy-link {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+.badge-count-pill {
+  background: #0284c7;
   color: #ffffff;
-  padding: 0 12px;
-  border-radius: 8px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
+  padding: 1px 7px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-weight: 800;
 }
 
-.btn-copy-link:hover {
-  background: rgba(255, 255, 255, 0.2);
+/* Front & Center Top Alerts Control Bar */
+.top-active-alerts-bar {
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: var(--radius-lg);
+  padding: 10px 14px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
 }
 
-.invite-benefits-list {
+.top-alerts-header {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 4px 2px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.benefit-item {
+.top-alerts-title {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.8rem;
-  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--text-main);
 }
 
-.benefit-item strong {
+.top-alerts-icon {
+  font-size: 0.95rem;
+}
+
+.top-alerts-count {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  padding: 2px 7px;
+  border-radius: 8px;
+}
+
+.unlimited-pill-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.btn-manage-alerts {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-main);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-manage-alerts:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.top-alerts-scroll {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 6px;
+  scrollbar-width: thin;
+}
+
+.top-alerts-scroll::-webkit-scrollbar {
+  height: 4px;
+}
+
+.top-alerts-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
+
+/* Active Alert Chips */
+.active-alert-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 5px 9px;
+  border-radius: 10px;
+  white-space: nowrap;
+  font-size: 0.76rem;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.active-alert-chip:hover {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(15, 23, 42, 0.7);
+}
+
+.active-alert-chip.is-completed {
+  opacity: 0.6;
+  border-style: dashed;
+}
+
+.chip-del-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  cursor: pointer;
+  padding: 0 3px;
+  line-height: 1;
+  transition: color 0.2s ease;
+}
+
+.chip-del-btn:hover {
+  color: #f43f5e;
+}
+
+.empty-alerts-chip-btn {
+  width: 100%;
+  text-align: center;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px dashed rgba(16, 185, 129, 0.4);
+  color: #34d399;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.empty-alerts-chip-btn:hover {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: #10b981;
+}
+
+/* Newly Spotted Offer Badge & Card Highlight */
+.new-spotted-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: linear-gradient(135deg, #00f2fe 0%, #0284c7 100%);
+  color: #041426;
+  font-size: 0.65rem;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 6px;
+  letter-spacing: 0.02em;
+  animation: newOfferPulse 2s infinite ease-in-out;
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.4);
+}
+
+@keyframes newOfferPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 10px rgba(0, 242, 254, 0.4);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 18px rgba(0, 242, 254, 0.7);
+  }
+}
+
+.offer-card-fresh {
+  border-color: rgba(0, 242, 254, 0.35) !important;
+  box-shadow: 0 4px 20px rgba(0, 242, 254, 0.12) !important;
+}
+
+/* Alert Actions Cluster (Pause/Resume + Delete) */
+.alert-actions-cluster {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-toggle-alert {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   color: #ffffff;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.btn-share-telegram {
-  background: linear-gradient(135deg, #0088cc 0%, #00a2f5 100%) !important;
-  color: #ffffff !important;
-  border: none !important;
+.btn-toggle-alert:hover {
+  background: rgba(255, 255, 255, 0.15);
 }
+
+/* Floating Fast Alert Access Button (Mobile Scroll Shortcut) */
+.floating-alerts-btn {
+  position: fixed;
+  bottom: 22px;
+  left: 20px;
+  z-index: 99;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #0284c7 0%, #00f2fe 100%);
+  color: #041426;
+  border: none;
+  padding: 10px 18px;
+  border-radius: var(--radius-full);
+  box-shadow: 0 8px 25px rgba(0, 242, 254, 0.45);
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(20px);
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[dir="rtl"] .floating-alerts-btn {
+  left: auto;
+  right: 20px;
+}
+
+.floating-alerts-btn.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.floating-alerts-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(0, 242, 254, 0.55);
+}
+
+.floating-alerts-btn:active {
+  transform: scale(0.96);
+}
+
+.fab-icon {
+  font-size: 1rem;
+}
+
+.fab-badge {
+  background: #041426;
+  color: #00f2fe;
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 10px;
+}
+
 
